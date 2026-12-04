@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:local": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File ./scripts/start-local.ps1",
-    "dev:local:stop": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File ./scripts/stop-local.ps1",
+    "dev:local": "node ./scripts/run-local.mjs start",
+    "dev:local:stop": "node ./scripts/run-local.mjs stop",
+    "dev:local:win": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File ./scripts/start-local.ps1",
+    "dev:local:win:stop": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File ./scripts/stop-local.ps1",
     "build": "vite build",
     "preview": "vite preview"
   },

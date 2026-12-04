@@ -97,10 +97,18 @@
 ## ⚠️ 注意事项
 
 ### 本地开发数据库
-- 本地一键脚本不再依赖固定的 `D:\SQL\bin` 路径。
-- 如果 PostgreSQL 命令行工具不在 `PATH`，请设置 `POSTGRES_BIN` 或使用 `scripts/start-local.ps1 -PostgresBin "C:\Program Files\PostgreSQL\16\bin"`。
-- 也可以使用现有数据库：`scripts/start-local.ps1 -DatabaseUrl "postgresql+asyncpg://..."`。
-- 默认统一使用本机 `localhost:5433/prism_metabolic`。`scripts/start-local.ps1 -UseDockerDb` 只用于旧 Docker 库迁移/恢复。
+
+一键脚本按平台自动选择实现：Windows 使用 `scripts/start-local.ps1`，macOS / Linux 使用 `scripts/start-local.sh`。
+
+- 本地一键脚本不依赖任何固定安装路径。
+- 如果 PostgreSQL 命令行工具不在 `PATH`：
+  - Windows：`scripts/start-local.ps1 -PostgresBin "C:\Program Files\PostgreSQL\16\bin"`，或设置 `POSTGRES_BIN`。
+  - macOS / Linux：`./scripts/start-local.sh --postgres-bin /path/to/bin`，或设置 `POSTGRES_BIN`。
+  - macOS / Linux 若本机完全没有 PostgreSQL，可执行 `./scripts/start-local.sh --download-postgres`，下载免安装版本到 `backend/.runtime/pgsql16`（无需管理员权限，不污染系统）。
+  - macOS 也可用 Homebrew：`brew install postgresql@16`。
+- 也可以使用现有数据库：`--database-url`（Windows：`-DatabaseUrl`），或直接设置 `DATABASE_URL`。
+- 默认统一使用本机 `localhost:5433/prism_metabolic`。`--use-docker-db`（Windows：`-UseDockerDb`）只用于旧 Docker 库迁移/恢复。
+- 端口被占用时，脚本只停止本项目自身的进程；被无关程序占用时会直接报错并提示更换端口，不会误杀。
 
 ### Render 免费版限制
 - 服务会在 **15 分钟无活动后自动休眠**

@@ -23,7 +23,7 @@ cp .env.example .env
 
 ### 2. 本地开发
 
-推荐直接从仓库根目录运行一键脚本：
+推荐直接从仓库根目录运行一键脚本（自动识别平台）：
 
 ```bash
 npm run dev:local
@@ -45,13 +45,13 @@ npm run dev:local:stop
 
 ```bash
 # 创建虚拟环境
-python -m venv venv
+python3 -m venv .venv
 
 # 激活虚拟环境
+# macOS / Linux:
+source .venv/bin/activate
 # Windows:
 .\venv\Scripts\activate
-# Linux/Mac:
-source venv/bin/activate
 
 # 安装依赖
 pip install -r requirements.txt
@@ -65,6 +65,9 @@ python -m app.seed.knowledge_seed --dataset core_v1
 # 启动开发服务器
 uvicorn app.main:app --reload --port 8000
 ```
+
+> Python 版本：代码兼容 Python 3.9+（macOS 自带的 3.9 可直接使用），推荐 3.12。
+> 一键脚本会优先选择 3.10+ 解释器，可用 `PRISM_PYTHON` 指定具体版本。
 
 ### 3. Docker 部署
 

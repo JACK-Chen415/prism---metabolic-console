@@ -60,8 +60,8 @@
 ### 前置要求
 
 - Node.js 18+
-- Python 3.9+
-- Windows 本机已安装 PostgreSQL 16 命令行工具
+- Python 3.10+（推荐 3.12；macOS 自带 3.9 亦可运行，见下方说明）
+- PostgreSQL 16 命令行工具（Windows / macOS / Linux 均可）
 - 豆包 API Key ([火山引擎](https://console.volcengine.com/))
 
 ### 1. 克隆项目
@@ -73,14 +73,19 @@ cd prism---metabolic-console
 
 ### 2. 配置环境变量
 
-```bash
-# 后端
-copy backend\.env.example backend\.env
-# 编辑 backend/.env 填入你的豆包 API Key
+环境变量模板会在首次运行 `dev:local` 时自动复制；也可以手动创建：
 
-# 前端
+```bash
+# macOS / Linux
+cp backend/.env.example backend/.env
+cp .env.example .env.local
+
+# Windows (PowerShell / CMD)
+copy backend\.env.example backend\.env
 copy .env.example .env.local
 ```
+
+然后编辑 `backend/.env` 填入你的豆包 API Key。
 
 ### 3. 本地一键运行（推荐）
 
@@ -89,7 +94,7 @@ npm install
 npm run dev:local
 ```
 
-这条命令会自动完成：
+`npm run dev:local` 会自动识别当前平台：Windows 走 `scripts/start-local.ps1`，macOS / Linux 走 `scripts/start-local.sh`。两种平台行为一致，都会自动完成：
 - 初始化工作区内隔离 PostgreSQL 数据目录 `backend/.runtime/postgres-data`
 - 在本机 `5433` 端口启动本地开发数据库
 - 执行 `alembic upgrade head`
@@ -102,11 +107,47 @@ npm run dev:local
 - 后端健康检查：`http://localhost:8000/api/health`
 - API 文档：`http://localhost:8000/api/docs`
 
-本地 PostgreSQL 启动说明：
-- `npm run dev:local` 会优先使用脚本管理的本地 PostgreSQL；脚本会从 `POSTGRES_BIN`、系统 `PATH`、常见安装目录中寻找 PostgreSQL 命令行工具。
-- 如果 PostgreSQL 不在常见路径，可运行：`powershell -File ./scripts/start-local.ps1 -PostgresBin "C:\Program Files\PostgreSQL\16\bin"`。
-- 如果想使用现有数据库，可先设置 `DATABASE_URL`，或运行：`powershell -File ./scripts/start-local.ps1 -DatabaseUrl "postgresql+asyncpg://..."`。
-- 默认统一使用本机 `localhost:5433/prism_metabolic`。`-UseDockerDb` 只保留给旧 Docker 库迁移/恢复场景。
+#### macOS / Linux 说明
+
+macOS 与 Linux 使用 `scripts/start-local.sh` / `scripts/stop-local.sh`，参数与 PowerShell 版本一一对应：
+
+```bash
+./scripts/start-local.sh --help          # 查看全部参数
+./scripts/start-local.sh                 # 启动全部服务
+./scripts/stop-local.sh                  # 停止全部服务
+./scripts/start-local.sh --skip-frontend # 只起后端 + 数据库
+npm run dev:local -- --skip-seed         # 透传参数给脚本
+```
+
+PostgreSQL 命令行工具按以下顺序查找：`--postgres-bin` / `POSTGRES_BIN` → `PATH` → `backend/.runtime/pgsql*/bin` → Homebrew → Postgres.app → EnterpriseDB 安装目录。
+
+如果本机完全没有 PostgreSQL，脚本可以下载一份免安装的独立版本到项目内（无需管理员权限、不污染系统）：
+
+```bash
+./scripts/start-local.sh --download-postgres
+```
+
+也可以使用 Homebrew 安装：
+
+```bash
+brew install postgresql@16
+```
+
+Python 版本：脚本优先选择 3.10+ 解释器；若只有 macOS 自带的 3.9 也能正常运行（项目代码已兼容 3.9）。若需指定解释器，使用 `PRISM_PYTHON=/path/to/python3.12 ./scripts/start-local.sh`。
+
+#### Windows 说明
+
+```powershell
+powershell -File ./scripts/start-local.ps1
+powershell -File ./scripts/start-local.ps1 -PostgresBin "C:\Program Files\PostgreSQL\16\bin"
+powershell -File ./scripts/start-local.ps1 -DatabaseUrl "postgresql+asyncpg://..."
+```
+
+#### 通用说明
+
+- 如果想使用现有数据库，可先设置 `DATABASE_URL`，或运行 `--database-url "postgresql+asyncpg://..."`（Windows：`-DatabaseUrl`）。
+- 默认统一使用本机 `localhost:5433/prism_metabolic`。`--use-docker-db`（Windows：`-UseDockerDb`）只保留给旧 Docker 库迁移/恢复场景。
+- 端口被占用时，脚本只会停止本项目自己的进程；若端口被其他程序占用会明确报错，不会误杀无关进程。
 
 ### 4. 停止本地环境
 
@@ -118,8 +159,9 @@ npm run dev:local:stop
 
 ```bash
 cd backend
-python -m venv venv
-.\venv\Scripts\activate
+python3 -m venv .venv
+source .venv/bin/activate          # macOS / Linux
+# .\venv\Scripts\activate          # Windows
 pip install -r requirements.txt
 python -m alembic upgrade head
 python -m app.seed.knowledge_seed --dataset core_v1
@@ -185,6 +227,13 @@ prism---metabolic-console/
 ├── services/                # 前端服务层
 │   ├── api.ts              # API 客户端
 │   └── offline.ts          # 离线缓存服务
+├── scripts/                 # 本地开发脚本
+│   ├── start-local.ps1     # Windows 启动脚本
+│   ├── stop-local.ps1      # Windows 停止脚本
+│   ├── start-local.sh      # macOS / Linux 启动脚本
+│   ├── stop-local.sh       # macOS / Linux 停止脚本
+│   ├── lib-local.sh        # POSIX 脚本共用函数
+│   └── run-local.mjs       # npm 跨平台调度入口
 ├── docker-compose.yml       # Docker 编排
 └── package.json
 ```
