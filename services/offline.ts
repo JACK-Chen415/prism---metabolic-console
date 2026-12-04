@@ -437,6 +437,7 @@ export class SyncScheduler {
             await SyncMetaService.setLastSyncTime(userId);
             await SyncMetaService.setSyncStatus(userId, 'idle');
             await CacheCleanupService.cleanupExpired(userId);
+            window.dispatchEvent(new CustomEvent("meals:synced", { detail: userId }));
         } catch (error) {
             console.error('[Sync] 同步失败:', error);
             await SyncMetaService.setSyncStatus(userId, 'error');

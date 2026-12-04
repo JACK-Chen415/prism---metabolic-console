@@ -292,6 +292,9 @@ const App: React.FC = () => {
 
       {currentView === View.HOME && (
         <HomeView
+          key={currentUserId ?? 'guest'}
+          signedIn={Boolean(currentUserId)}
+          admin={userProfile.isAdmin === true}
           onViewChange={handleNavChange}
           meals={meals}
           dailyTargets={dailyTargets}

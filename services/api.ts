@@ -411,7 +411,7 @@ export const MealsAPI = {
 
     getSummary: (targetDate?: string) => {
         const query = targetDate ? `?target_date=${targetDate}` : '';
-        return apiClient.get(`/meals/summary${query}`);
+        return apiClient.get<{ total_calories: number; total_sodium: number; total_purine: number }>(`/meals/summary${query}`);
     },
 
     get: (id: number) => apiClient.get(`/meals/${id}`),

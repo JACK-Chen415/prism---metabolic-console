@@ -1,0 +1,36 @@
+digraph CourseER {
+  graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6"];
+  node [shape=box, style="rounded,filled", color="#92ACAB", fillcolor="#EBF4F2", fontname="PingFang SC", fontsize=13, margin="0.17,0.10"];
+  edge [color="#426365", fontcolor="#2E5052", fontname="Arial", fontsize=9, arrowsize=0.7];
+
+  categories [label="食物分类\nfood_categories"];
+  foods [label="食物\nfood_items"];
+  diseases [label="疾病\ndiseases"];
+  rules [label="饮食规则\ndisease_food_rules"];
+  sources [label="知识来源\nknowledge_sources"];
+  sources_map [label="规则来源映射\nrule_source_maps"];
+  mapping [label="健康档案标准映射\nhealth_condition_mappings"];
+  user [label="用户\nusers"];
+  meal [label="饮食记录\nmeals"];
+  condition [label="健康档案\nhealth_conditions"];
+  session [label="对话会话\nchat_sessions"];
+  chat [label="对话消息\nchat_messages"];
+  message [label="应用消息\napp_messages"];
+  audit [label="规则审计\nknowledge_audit_logs"];
+
+  categories -> foods [label="1:N"];
+  foods -> rules [label="1:N"];
+  diseases -> rules [label="1:N"];
+  diseases -> mapping [label="1:N"];
+  rules -> sources_map [label="1:N"];
+  sources -> sources_map [label="1:N"];
+  sources -> rules [label="1:N", style=dashed];
+  user -> meal [label="1:N"];
+  user -> condition [label="1:N"];
+  user -> message [label="1:N"];
+  user -> session [label="1:N"];
+  session -> chat [label="1:N"];
+  user -> audit [label="1:N", style=dashed];
+  session -> audit [style=dashed];
+  chat -> audit [style=dashed];
+}

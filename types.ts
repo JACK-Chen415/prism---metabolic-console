@@ -37,6 +37,7 @@ export interface ConditionData {
 }
 
 export interface UserProfile {
+  isAdmin?: boolean;
   id?: number;
   phone?: string;
   nickname?: string;
@@ -75,6 +76,7 @@ export type MealSource = 'manual' | 'voice' | 'photo' | 'ai_quick_log';
 export interface Meal {
   id: string;
   clientId?: string;
+  pendingSync?: boolean;
   recordDate?: string;
   name: string;
   portion: string;

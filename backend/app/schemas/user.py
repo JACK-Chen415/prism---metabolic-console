@@ -97,6 +97,7 @@ class ResetPasswordRequest(BaseModel):
 
 class UserResponse(BaseModel):
     """用户信息响应"""
+    is_admin: bool = False
     id: int
     phone: str
     nickname: Optional[str] = None

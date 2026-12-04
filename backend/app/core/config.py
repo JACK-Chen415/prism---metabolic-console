@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     app_name: str = "Prism Metabolic Console"
     app_version: str = "1.0.0"
     debug: bool = False
+    enable_local_verification_codes: bool = False
     
     # 服务器配置
     host: str = "0.0.0.0"

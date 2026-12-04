@@ -4,12 +4,11 @@ AI 对话数据模型
 
 from datetime import datetime
 from typing import Optional
-from sqlalchemy import String, DateTime, Text, ForeignKey, Enum as SQLEnum, JSON
+from sqlalchemy import String, Text, ForeignKey, Enum as SQLEnum, JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.sql import func
 import enum
 
-from app.core.database import Base
+from app.core.database import Base, UTCDateTime, database_timestamp
 
 
 class MessageRole(str, enum.Enum):
@@ -38,13 +37,13 @@ class ChatSession(Base):
     
     # 时间戳
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now()
+        UTCDateTime(),
+        server_default=database_timestamp
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        onupdate=func.now()
+        UTCDateTime(),
+        server_default=database_timestamp,
+        onupdate=database_timestamp
     )
     
     # 关系
@@ -91,8 +90,8 @@ class ChatMessage(Base):
     
     # 时间戳
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now()
+        UTCDateTime(),
+        server_default=database_timestamp
     )
     
     # 关系

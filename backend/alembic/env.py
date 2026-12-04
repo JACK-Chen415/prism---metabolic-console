@@ -18,7 +18,10 @@ import app.models  # noqa: F401
 
 
 config = context.config
-config.set_main_option("sqlalchemy.url", settings.database_url)
+is_mysql = settings.database_url.startswith("mysql+")
+if (config.get_main_option("course_mysql") == "true") != is_mysql:
+    raise RuntimeError("Use alembic.mysql.ini for MySQL and alembic.ini for PostgreSQL")
+config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)

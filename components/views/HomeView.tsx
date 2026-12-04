@@ -1,7 +1,12 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import FoodCatalog from '../catalog/FoodCatalog';
+import { MealsAPI } from '../../services/api';
+import { getLocalDateString } from '../../services/date';
 import { View, Meal, DailyTargets, AppMessage } from '../../types';
 
 interface HomeViewProps {
+  signedIn: boolean;
+  admin: boolean;
   onViewChange: (view: View) => void;
   meals: Meal[];
   dailyTargets: DailyTargets;
@@ -9,14 +14,33 @@ interface HomeViewProps {
   appMessages: AppMessage[];
 }
 
-const HomeView: React.FC<HomeViewProps> = ({ onViewChange, meals, dailyTargets, latestMessage, appMessages }) => {
-  // Calculate Totals
-  const totalConsumed = meals.reduce((acc, meal) => ({
+const HomeView: React.FC<HomeViewProps> = ({ signedIn, admin, onViewChange, meals, dailyTargets, latestMessage, appMessages }) => {
+  const today = getLocalDateString();
+  const [summary, setSummary] = useState<{ calories: number; sodium: number; purine: number }>();
+  useEffect(() => {
+    if (!signedIn) return;
+    let active = true;
+    MealsAPI.getSummary(today).then(result => {
+      if (active) setSummary({
+        calories: result.total_calories,
+        sodium: result.total_sodium,
+        purine: result.total_purine,
+      });
+    }).catch(() => {
+      if (active) setSummary(undefined);
+    });
+    return () => { active = false; };
+  }, [signedIn, today, meals]);
+
+  const todayMeals = signedIn ? meals.filter(meal => meal.recordDate === today) : meals;
+  const hasPending = todayMeals.some(meal => meal.pendingSync);
+  const localTotals = todayMeals.reduce((acc, meal) => ({
     calories: acc.calories + meal.calories,
     sodium: acc.sodium + meal.sodium,
     purine: acc.purine + meal.purine
   }), { calories: 0, sodium: 0, purine: 0 });
 
+  const totalConsumed = !hasPending && summary ? summary : localTotals;
   const calorieTarget = dailyTargets.recommended_calorie_target || dailyTargets.calories || 0;
 
   // Calculate Remaining
@@ -179,7 +203,17 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, meals, dailyTargets, 
           </div>
 
         </div>
+        <dl aria-label="当日营养摄入和建议量" className="mt-5 grid grid-cols-3 gap-2 border-t border-white/10 pt-4 text-center text-xs text-slate-300">
+          <div><dt>能量 · 千卡</dt><dd className="font-semibold text-white">{Math.round(totalConsumed.calories)} / {calorieTarget || '待计算'}</dd></div>
+          <div><dt>钠 · 毫克</dt><dd className="font-semibold text-white">{Math.round(totalConsumed.sodium)} / {dailyTargets.sodium}</dd></div>
+          <div><dt>嘌呤 · 毫克</dt><dd className="font-semibold text-white">{Math.round(totalConsumed.purine)} / {dailyTargets.purine}</dd></div>
+        </dl>
+        <p className="mt-2 text-center text-xs text-slate-400">已摄入 / 建议量或上限{hasPending && '（含待同步记录）'}</p>
       </section>
+
+      {signedIn ? <FoodCatalog admin={admin} /> : (
+        <button className="mx-4 rounded-xl border border-white/20 py-3 text-white" onClick={() => onViewChange(View.LOGIN)}>登录后查看食物目录</button>
+      )}
 
       <div className="relative h-px w-full my-6 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
 

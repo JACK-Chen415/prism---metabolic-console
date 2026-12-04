@@ -1,8 +1,10 @@
 """数据库连接与会话管理。"""
 
+from datetime import timezone
 from typing import AsyncGenerator
 
-from sqlalchemy import text
+from sqlalchemy import DateTime, TypeDecorator, text
+from sqlalchemy.dialects.mysql import DATETIME
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
     async_sessionmaker,
@@ -13,11 +15,39 @@ from sqlalchemy.orm import DeclarativeBase
 from app.core.config import settings
 
 
-# 创建异步数据库引擎
+class UTCDateTime(TypeDecorator):
+    """Use UTC-aware timestamp values and preserve microseconds on MySQL."""
+
+    impl = DateTime(timezone=True)
+    cache_ok = True
+
+    def load_dialect_impl(self, dialect):
+        if dialect.name == "mysql":
+            return dialect.type_descriptor(DATETIME(fsp=6))
+        return dialect.type_descriptor(self.impl)
+
+    def process_bind_param(self, value, dialect):
+        if value is not None and dialect.name == "mysql" and value.tzinfo is not None:
+            return value.astimezone(timezone.utc).replace(tzinfo=None)
+        return value
+
+    def process_result_value(self, value, dialect):
+        if value is not None and dialect.name == "mysql":
+            return value.replace(tzinfo=timezone.utc)
+        return value
+
+
+database_timestamp = text("CURRENT_TIMESTAMP(6)")
+mysql_connect_args = (
+    {"init_command": "SET time_zone = '+00:00'"}
+    if settings.database_url.startswith("mysql+") else {}
+)
+
 engine = create_async_engine(
     settings.database_url,
     echo=settings.debug,
     pool_pre_ping=True,
+    connect_args=mysql_connect_args,
     pool_size=10,
     max_overflow=20
 )

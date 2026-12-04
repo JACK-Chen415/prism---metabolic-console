@@ -7,7 +7,6 @@ import enum
 from sqlalchemy import (
     JSON,
     Boolean,
-    DateTime,
     Enum as SQLEnum,
     ForeignKey,
     Integer,
@@ -16,9 +15,8 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.sql import func
 
-from app.core.database import Base
+from app.core.database import Base, UTCDateTime, database_timestamp
 
 
 class RecommendationLevel(str, enum.Enum):
@@ -102,6 +100,13 @@ class Disease(Base):
     is_enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
 
+class CatalogCategory(Base):
+    __tablename__ = "food_categories"
+
+    category_code: Mapped[str] = mapped_column(String(50), primary_key=True)
+    name_zh: Mapped[str] = mapped_column(String(100), nullable=False)
+
+
 class FoodItem(Base):
     __tablename__ = "food_items"
 
@@ -109,7 +114,11 @@ class FoodItem(Base):
     food_code: Mapped[str] = mapped_column(String(100), unique=True, index=True, nullable=False)
     name_zh: Mapped[str] = mapped_column(String(100), nullable=False)
     aliases_json: Mapped[list[str]] = mapped_column(JSON, default=list)
-    category: Mapped[str] = mapped_column(String(50), index=True, nullable=False)
+    category: Mapped[str] = mapped_column(
+        String(50), ForeignKey("food_categories.category_code", name="fk_catalog_food_category", ondelete="RESTRICT"),
+        index=True, nullable=False,
+    )
+    nutrition_source: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     common_units_json: Mapped[list[str]] = mapped_column(JSON, default=list)
     calories_per_100g: Mapped[Optional[float]] = mapped_column(nullable=True)
     protein_per_100g: Mapped[Optional[float]] = mapped_column(nullable=True)
@@ -168,7 +177,7 @@ class DiseaseFoodRule(Base):
         nullable=False,
     )
     food_code: Mapped[str] = mapped_column(
-        ForeignKey("food_items.food_code", ondelete="CASCADE"),
+        ForeignKey("food_items.food_code", name="fk_rules_food", ondelete="RESTRICT"),
         index=True,
         nullable=False,
     )
@@ -292,8 +301,8 @@ class KnowledgeAuditLog(Base):
     cloud_call_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     cloud_blocked_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now(),
+        UTCDateTime(),
+        server_default=database_timestamp,
         nullable=False,
     )
 

@@ -2,6 +2,7 @@ import { AppMessage, ConditionData, DailyTargets, Meal, UserProfile } from '../.
 import { DEFAULT_DAILY_TARGETS, DEFAULT_USER_PROFILE } from '../../constants/app';
 
 type ApiProfile = {
+  is_admin?: boolean;
   id?: number;
   phone?: string;
   nickname?: string;
@@ -16,6 +17,7 @@ export function mapProfile(apiProfile: ApiProfile): UserProfile {
   return {
     ...DEFAULT_USER_PROFILE,
     id: apiProfile.id,
+    isAdmin: apiProfile.is_admin === true,
     phone: apiProfile.phone,
     nickname: apiProfile.nickname || apiProfile.phone || '用户',
     avatarUrl: apiProfile.avatar_url,

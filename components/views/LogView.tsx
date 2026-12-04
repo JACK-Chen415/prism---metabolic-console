@@ -817,6 +817,7 @@ const LogView: React.FC<LogViewProps> = ({
                               <label className="text-xs text-slate-500 ml-1 mb-1 block font-serif font-bold tracking-wide">{label}</label>
                               <input
                                 type="number"
+                                aria-label={label}
                                 min="0"
                                 step="0.1"
                                 value={editInput[field as keyof MealEditInput]}

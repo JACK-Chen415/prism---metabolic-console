@@ -28,6 +28,9 @@ def test_upsert_seed_flushes_parent_tables_before_rules(monkeypatch):
         async def __aexit__(self, exc_type, exc, tb):
             return False
 
+        async def get(self, *_):
+            return object()
+
         async def flush(self):
             events.append("flush")
 
@@ -46,6 +49,7 @@ def test_upsert_seed_flushes_parent_tables_before_rules(monkeypatch):
     asyncio.run(upsert_seed(dataset, dry_run=False, disable_missing=False))
 
     assert events == [
+        "flush",
         Disease.__name__,
         FoodItem.__name__,
         KnowledgeSource.__name__,

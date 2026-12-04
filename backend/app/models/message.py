@@ -4,12 +4,11 @@
 
 from datetime import datetime
 from typing import Optional
-from sqlalchemy import String, Boolean, DateTime, Text, ForeignKey, Enum as SQLEnum
+from sqlalchemy import String, Boolean, Text, ForeignKey, Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.sql import func
 import enum
 
-from app.core.database import Base
+from app.core.database import Base, UTCDateTime, database_timestamp
 
 
 class MessageType(str, enum.Enum):
@@ -44,11 +43,11 @@ class AppMessage(Base):
     
     # 时间戳
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now()
+        UTCDateTime(),
+        server_default=database_timestamp
     )
     read_at: Mapped[Optional[datetime]] = mapped_column(
-        DateTime(timezone=True),
+        UTCDateTime(),
         nullable=True
     )
     

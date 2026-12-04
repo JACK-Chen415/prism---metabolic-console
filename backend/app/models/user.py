@@ -4,12 +4,12 @@
 
 from datetime import datetime
 from typing import Optional
-from sqlalchemy import String, Boolean, DateTime, Text, Enum as SQLEnum
+from sqlalchemy import String, Boolean, Text, Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.sql import func
+from sqlalchemy.sql import false
 import enum
 
-from app.core.database import Base
+from app.core.database import Base, UTCDateTime, database_timestamp
 
 
 class Gender(str, enum.Enum):
@@ -40,21 +40,22 @@ class User(Base):
     weight: Mapped[Optional[float]] = mapped_column(nullable=True)  # kg
     
     # 账户状态
+    is_admin: Mapped[bool] = mapped_column(Boolean, server_default=false(), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     is_verified: Mapped[bool] = mapped_column(Boolean, default=False)
     
     # 时间戳
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now()
+        UTCDateTime(),
+        server_default=database_timestamp
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        onupdate=func.now()
+        UTCDateTime(),
+        server_default=database_timestamp,
+        onupdate=database_timestamp
     )
     last_login_at: Mapped[Optional[datetime]] = mapped_column(
-        DateTime(timezone=True),
+        UTCDateTime(),
         nullable=True
     )
     

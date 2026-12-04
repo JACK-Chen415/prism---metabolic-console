@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AppMessage, ConditionData, DailyTargets, Meal, MealUpdateInput, UserProfile } from '../types';
 import { DEFAULT_DAILY_TARGETS, DEFAULT_USER_PROFILE } from '../constants/app';
 import { GUEST_APP_MESSAGES, GUEST_MEALS, GUEST_MEDICAL_DATA, GUEST_USER_PROFILE } from '../data/demoData';
@@ -16,6 +16,7 @@ function cachedMealToMeal(item: Awaited<ReturnType<typeof OfflineMealsService.ge
   return {
     id: item.clientId,
     clientId: item.clientId,
+    pendingSync: item.syncStatus === 'PENDING',
     recordDate: item.recordDate,
     name: item.name,
     portion: item.portion || '1份',
@@ -108,6 +109,17 @@ export function useAppData() {
       console.error('刷新消息失败:', error);
     }
   }, []);
+
+  useEffect(() => {
+    if (!currentUserId) return;
+    const refreshSyncedMeals = (event: Event) => {
+      if ((event as CustomEvent<number>).detail === currentUserId) {
+        void refreshMeals(currentMealDate, currentUserId);
+      }
+    };
+    window.addEventListener('meals:synced', refreshSyncedMeals);
+    return () => window.removeEventListener('meals:synced', refreshSyncedMeals);
+  }, [currentMealDate, currentUserId, refreshMeals]);
 
   const refreshSmartInsightsAndMessages = useCallback(async (): Promise<void> => {
     if (!TokenManager.isAuthenticated()) return;
@@ -263,7 +275,7 @@ export function useAppData() {
   }, []);
 
   const addMeal = useCallback(async (meal: Meal, recordDate: string = currentMealDate) => {
-    const mealForDate = { ...meal, recordDate };
+    const mealForDate = { ...meal, recordDate, pendingSync: Boolean(currentUserId) };
     setMeals(prev => recordDate === currentMealDate ? [...prev, mealForDate] : prev);
 
     if (!TokenManager.isAuthenticated() || !currentUserId) return;

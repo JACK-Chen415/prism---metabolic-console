@@ -261,12 +261,12 @@ const ChatView: React.FC<ChatViewProps> = ({
   };
 
   const formatRecognizedFoodMeta = (food: RecognizedFood) => {
-    const nutrition = food.nutrition || {};
+    const nutrition = food.nutrition;
     const details = [
       food.estimated_portion,
-      nutrition.calories ? `${Math.round(nutrition.calories)} kcal` : '',
-      nutrition.sodium ? `钠 ${Math.round(nutrition.sodium)}mg` : '',
-      nutrition.purine ? `嘌呤 ${Math.round(nutrition.purine)}mg` : '',
+      nutrition?.calories ? `${Math.round(nutrition.calories)} kcal` : '',
+      nutrition?.sodium ? `钠 ${Math.round(nutrition.sodium)}mg` : '',
+      nutrition?.purine ? `嘌呤 ${Math.round(nutrition.purine)}mg` : '',
     ].filter(Boolean);
 
     return details.join(' · ');

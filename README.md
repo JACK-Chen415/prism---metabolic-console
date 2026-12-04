@@ -1,5 +1,7 @@
 # 🌈 Prism Metabolic Console
 
+**数据库系统课设（MySQL 8.4）** → [空库部署、需求与验收材料](docs/course/README.md)
+
 <div align="center">
 
 **智能健康饮食管理应用** | AI-Powered Health & Diet Management

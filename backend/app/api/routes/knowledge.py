@@ -1,15 +1,21 @@
-"""Read-only knowledge and local rule APIs."""
+"""Food catalog and local rule APIs."""
 
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
-from app.api.deps import CurrentUser, DbSession
+from app.api.deps import CurrentUser, DbSession, require_catalog_admin
 from app.models.health_condition import HealthCondition
-from app.models.knowledge import Disease, FoodItem, KnowledgeSource
+from app.models.knowledge import CatalogCategory, Disease, FoodItem, KnowledgeSource
 from app.schemas.knowledge import (
+    CategoryCreate,
+    CategoryResponse,
+    CategoryUpdate,
     DiseaseResponse,
+    FoodCreate,
+    FoodUpdate,
     EvaluateFoodRequest,
     EvaluateFoodResponse,
     FoodItemResponse,
@@ -36,6 +42,7 @@ async def _get_user_conditions(user_id: int, db: DbSession) -> list[HealthCondit
 def _food_to_response(food: FoodItem) -> FoodItemResponse:
     return FoodItemResponse(
         food_code=food.food_code,
+        nutrition_source=food.nutrition_source,
         name_zh=food.name_zh,
         aliases=food.aliases_json or [],
         category=food.category,
@@ -99,15 +106,14 @@ async def list_foods(
     risk_tag: Optional[str] = Query(None),
 ):
     del current_user
-    foods = (
-        await db.execute(select(FoodItem).where(FoodItem.is_enabled.is_(True)))
-    ).scalars().all()
+    query = select(FoodItem).where(FoodItem.is_enabled.is_(True))
+    if category:
+        query = query.where(FoodItem.category == category)
+    foods = (await db.scalars(query.order_by(FoodItem.name_zh, FoodItem.food_code))).all()
     results = []
     q_norm = (q or "").strip().lower()
     risk_norm = (risk_tag or "").strip().lower()
     for food in foods:
-        if category and food.category != category:
-            continue
         if q_norm:
             candidates = [food.food_code, food.name_zh, *(food.aliases_json or [])]
             if not any(q_norm in str(candidate).lower() for candidate in candidates):
@@ -132,6 +138,90 @@ async def get_food_detail(food_code: str, current_user: CurrentUser, db: DbSessi
     if not food:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="食物不存在")
     return _food_to_response(food)
+
+
+async def _flush_catalog_change(db: DbSession, conflict: str) -> None:
+    try:
+        await db.flush()
+    except IntegrityError as exc:
+        raise HTTPException(status_code=409, detail=conflict) from exc
+
+
+async def _get_category(db: DbSession, category_code: str) -> CatalogCategory:
+    category = await db.get(CatalogCategory, category_code)
+    if category is None:
+        raise HTTPException(status_code=404, detail="食物分类不存在")
+    return category
+
+
+async def _get_catalog_food(db: DbSession, food_code: str) -> FoodItem:
+    food = await db.scalar(select(FoodItem).where(FoodItem.food_code == food_code))
+    if food is None:
+        raise HTTPException(status_code=404, detail="食物不存在")
+    return food
+
+
+@router.get("/categories", response_model=list[CategoryResponse])
+async def list_categories(current_user: CurrentUser, db: DbSession):
+    categories = await db.scalars(select(CatalogCategory).order_by(CatalogCategory.category_code))
+    return [CategoryResponse(category_code=row.category_code, name_zh=row.name_zh) for row in categories]
+
+
+@router.post("/categories", response_model=CategoryResponse, status_code=201,
+             dependencies=[Depends(require_catalog_admin)])
+async def create_category(data: CategoryCreate, db: DbSession):
+    db.add(CatalogCategory(**data.model_dump()))
+    await _flush_catalog_change(db, "分类编码已存在")
+    return data
+
+
+@router.put("/categories/{category_code}", response_model=CategoryResponse,
+            dependencies=[Depends(require_catalog_admin)])
+async def update_category(category_code: str, data: CategoryUpdate, db: DbSession):
+    category = await _get_category(db, category_code)
+    category.name_zh = data.name_zh
+    await db.flush()
+    return CategoryResponse(category_code=category.category_code, name_zh=category.name_zh)
+
+
+@router.delete("/categories/{category_code}", status_code=204,
+               dependencies=[Depends(require_catalog_admin)])
+async def delete_category(category_code: str, db: DbSession) -> None:
+    await db.delete(await _get_category(db, category_code))
+    await _flush_catalog_change(db, "该分类仍有食物，移出食物后才能删除")
+
+
+def _food_fields(data: FoodUpdate) -> dict:
+    fields = data.model_dump(exclude={"food_code", "aliases"})
+    return {**fields, "aliases_json": data.aliases}
+
+
+@router.post("/foods", response_model=FoodItemResponse, status_code=201,
+             dependencies=[Depends(require_catalog_admin)])
+async def create_food(data: FoodCreate, db: DbSession):
+    await _get_category(db, data.category)
+    food = FoodItem(food_code=data.food_code, seed_version="catalog_manual", **_food_fields(data))
+    db.add(food)
+    await _flush_catalog_change(db, "食物编码已存在或所选分类已删除")
+    return _food_to_response(food)
+
+
+@router.put("/foods/{food_code}", response_model=FoodItemResponse,
+            dependencies=[Depends(require_catalog_admin)])
+async def update_food(food_code: str, data: FoodUpdate, db: DbSession):
+    food = await _get_catalog_food(db, food_code)
+    await _get_category(db, data.category)
+    for field, value in _food_fields(data).items():
+        setattr(food, field, value)
+    await _flush_catalog_change(db, "所选分类已删除")
+    return _food_to_response(food)
+
+
+@router.delete("/foods/{food_code}", status_code=204,
+               dependencies=[Depends(require_catalog_admin)])
+async def delete_food(food_code: str, db: DbSession) -> None:
+    await db.delete(await _get_catalog_food(db, food_code))
+    await _flush_catalog_change(db, "该食物已有饮食规则引用，无法直接删除")
 
 
 @router.get("/rules/evaluate", response_model=RuleEvaluationResponse)

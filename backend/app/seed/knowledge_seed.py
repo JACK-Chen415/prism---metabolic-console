@@ -13,6 +13,7 @@ from sqlalchemy import select
 
 from app.core.database import async_session_maker, close_db
 from app.models.knowledge import (
+    CatalogCategory,
     Disease,
     DiseaseFoodRule,
     FoodItem,
@@ -24,6 +25,10 @@ from app.models.knowledge import (
 
 ROOT = Path(__file__).resolve().parents[1] / "seed_data" / "knowledge"
 ALLOWED_SOURCE_TIERS = {"TIER_1", "TIER_2"}
+CATEGORY_NAMES = {
+    "BEVERAGE": "饮品", "DAIRY": "乳制品", "FRUIT": "水果", "MEAT": "肉类",
+    "SEAFOOD": "水产", "SNACK": "零食", "SOY": "豆制品", "STAPLE": "主食", "VEG": "蔬菜",
+}
 
 
 def parse_args() -> argparse.Namespace:
@@ -133,6 +138,11 @@ async def upsert_seed(dataset: dict[str, Any], *, dry_run: bool, disable_missing
 
     async with async_session_maker() as session:
         try:
+            for code in sorted({food["category"] for food in dataset["foods"]}):
+                if await session.get(CatalogCategory, code) is None:
+                    session.add(CatalogCategory(category_code=code, name_zh=CATEGORY_NAMES.get(code, code)))
+            await session.flush()
+
             await _upsert_rows(
                 session,
                 model=Disease,

@@ -1,9 +1,10 @@
 """Knowledge and local rule API schemas."""
 
 from datetime import datetime
+from typing import Annotated
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from app.models.knowledge import (
     ConditionScopeField,
@@ -25,7 +26,45 @@ class DiseaseResponse(BaseModel):
     risk_note: Optional[str] = None
 
 
+CategoryCode = Annotated[str, StringConstraints(strip_whitespace=True, max_length=50, pattern=r"^[A-Z][A-Z0-9_]*$")]
+FoodCode = Annotated[str, StringConstraints(strip_whitespace=True, max_length=100, pattern=r"^[a-z0-9][a-z0-9_-]*$")]
+CatalogName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+NutrientAmount = Annotated[float, Field(ge=0, le=100000, allow_inf_nan=False)]
+
+
+class CategoryUpdate(BaseModel):
+    name_zh: CatalogName
+
+
+class CategoryCreate(CategoryUpdate):
+    category_code: CategoryCode
+
+
+class CategoryResponse(BaseModel):
+    category_code: str
+    name_zh: str
+
+
+class FoodUpdate(BaseModel):
+    name_zh: CatalogName
+    category: str = Field(max_length=50)
+    aliases: list[CatalogName] = Field(default_factory=list, max_length=30)
+    nutrition_source: Optional[str] = Field(None, max_length=500)
+    calories_per_100g: Optional[NutrientAmount] = None
+    protein_per_100g: Optional[NutrientAmount] = None
+    carbs_per_100g: Optional[NutrientAmount] = None
+    fat_per_100g: Optional[NutrientAmount] = None
+    fiber_per_100g: Optional[NutrientAmount] = None
+    sodium_per_100g: Optional[NutrientAmount] = None
+    purine_per_100g: Optional[NutrientAmount] = None
+
+
+class FoodCreate(FoodUpdate):
+    food_code: FoodCode
+
+
 class FoodItemResponse(BaseModel):
+    nutrition_source: Optional[str] = None
     food_code: str
     name_zh: str
     aliases: list[str] = Field(default_factory=list)

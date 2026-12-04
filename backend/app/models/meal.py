@@ -4,12 +4,11 @@
 
 from datetime import datetime, date
 from typing import Optional
-from sqlalchemy import String, Float, Integer, DateTime, Date, Text, ForeignKey, Enum as SQLEnum, JSON, UniqueConstraint
+from sqlalchemy import String, Float, Integer, Date, Text, ForeignKey, Enum as SQLEnum, JSON, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.sql import func
 import enum
 
-from app.core.database import Base
+from app.core.database import Base, UTCDateTime, database_timestamp
 
 
 class MealType(str, enum.Enum):
@@ -107,13 +106,13 @@ class Meal(Base):
     
     # 时间戳
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now()
+        UTCDateTime(),
+        server_default=database_timestamp
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        onupdate=func.now()
+        UTCDateTime(),
+        server_default=database_timestamp,
+        onupdate=database_timestamp
     )
     
     # 关系

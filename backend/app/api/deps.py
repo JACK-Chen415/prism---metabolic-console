@@ -76,3 +76,8 @@ async def get_current_user(
 # 类型别名，简化依赖注入
 CurrentUser = Annotated[User, Depends(get_current_user)]
 DbSession = Annotated[AsyncSession, Depends(get_db)]
+
+
+async def require_catalog_admin(user: CurrentUser) -> None:
+    if not user.is_admin:
+        raise HTTPException(status_code=403, detail="需要食物目录管理权限")

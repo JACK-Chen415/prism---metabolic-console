@@ -3,7 +3,7 @@
 """
 
 from datetime import datetime, timezone
-from typing import Annotated
+from typing import Annotated, Optional
 
 from fastapi import APIRouter, HTTPException, status, Depends
 from sqlalchemy import select
@@ -123,6 +123,15 @@ async def login(data: UserLogin, db: DbSession):
     )
 
 
+async def _local_verification_user(db: DbSession, phone: str) -> Optional[User]:
+    if not settings.enable_local_verification_codes:
+        raise HTTPException(status_code=403, detail="本环境使用密码登录")
+    user = await db.scalar(select(User).where(User.phone == phone))
+    if user is not None and user.is_admin:
+        raise HTTPException(status_code=403, detail="管理员账号使用密码登录")
+    return user
+
+
 @router.post("/send-code")
 async def send_code(data: SendCodeRequest, db: DbSession):
     """
@@ -138,13 +147,9 @@ async def send_code(data: SendCodeRequest, db: DbSession):
             detail="不支持的验证码用途"
         )
 
-    if data.purpose == "reset_password":
-        result = await db.execute(select(User).where(User.phone == data.phone))
-        if not result.scalar_one_or_none():
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="该手机号未注册"
-            )
+    user = await _local_verification_user(db, data.phone)
+    if data.purpose == "reset_password" and user is None:
+        raise HTTPException(status_code=404, detail="该手机号未注册")
 
     code = verification_service.issue_code(data.phone, data.purpose)
     return {
@@ -157,14 +162,13 @@ async def send_code(data: SendCodeRequest, db: DbSession):
 @router.post("/login-code", response_model=LoginResponse)
 async def login_with_code(data: CodeLoginRequest, db: DbSession):
     """验证码登录"""
+    user = await _local_verification_user(db, data.phone)
     if not verification_service.verify(data.phone, "login", data.code):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="验证码无效或已过期"
         )
 
-    result = await db.execute(select(User).where(User.phone == data.phone))
-    user = result.scalar_one_or_none()
     if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -196,14 +200,13 @@ async def login_with_code(data: CodeLoginRequest, db: DbSession):
 @router.post("/reset-password")
 async def reset_password(data: ResetPasswordRequest, db: DbSession):
     """通过验证码重置密码"""
+    user = await _local_verification_user(db, data.phone)
     if not verification_service.verify(data.phone, "reset_password", data.code):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="验证码无效或已过期"
         )
 
-    result = await db.execute(select(User).where(User.phone == data.phone))
-    user = result.scalar_one_or_none()
     if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

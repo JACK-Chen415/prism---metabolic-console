@@ -1,0 +1,16 @@
+services:
+  mysql:
+    image: mysql:8.4
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci", "--default-time-zone=+00:00"]
+    environment:
+      MYSQL_DATABASE: prism_course
+      MYSQL_USER: prism_course
+      MYSQL_PASSWORD: ${PRISM_COURSE_DB_PASSWORD:?Set PRISM_COURSE_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${PRISM_COURSE_ROOT_PASSWORD:?Set PRISM_COURSE_ROOT_PASSWORD}
+    ports:
+      - "127.0.0.1:${PRISM_COURSE_DB_PORT:-13306}:3306"
+    volumes:
+      - course_mysql:/var/lib/mysql
+
+volumes:
+  course_mysql:

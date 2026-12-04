@@ -7,6 +7,7 @@ from typing import Optional, List
 
 from fastapi import APIRouter, HTTPException, status, Query
 from sqlalchemy import select, and_, func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
 from app.api.deps import DbSession, CurrentUser
@@ -219,45 +220,49 @@ async def sync_meals(
     
     客户端上传离线期间产生的记录，服务端返回需要同步到客户端的记录
     """
-    synced_count = 0
+    owned_meals = select(Meal).where(Meal.user_id == current_user.id)
+    uploaded = {}
     conflicts = []
-    
     for meal_data in data.meals:
-        # 检查是否已存在
-        result = await db.execute(
-            select(Meal).where(
-                Meal.user_id == current_user.id,
-                Meal.client_id == meal_data.client_id
-            )
-        )
-        existing = result.scalar_one_or_none()
-        
-        if existing:
-            # 冲突处理：以服务器数据为准，记录冲突
-            conflicts.append(meal_data.client_id)
+        uploaded.setdefault(meal_data.client_id, meal_data)
+
+    synced_count = 0
+    for client_id in sorted(uploaded):
+        meal_data = uploaded[client_id]
+        by_client = owned_meals.where(Meal.client_id == client_id)
+        if await db.scalar(by_client) is not None:
+            conflicts.append(client_id)
+            continue
+
+        try:
+            async with db.begin_nested():
+                db.add(Meal(
+                    user_id=current_user.id,
+                    sync_status=SyncStatus.SYNCED,
+                    **meal_data.model_dump(),
+                ))
+                await db.flush()
+        except IntegrityError:
+            # A simultaneous retry can commit the same record while we wait.
+            if await db.scalar(by_client.with_for_update()) is None:
+                raise
+            conflicts.append(client_id)
         else:
-            # 新建记录
-            meal = Meal(
-                user_id=current_user.id,
-                sync_status=SyncStatus.SYNCED,
-                **meal_data.model_dump()
-            )
-            db.add(meal)
             synced_count += 1
-    
-    await db.flush()
-    
-    # 获取服务端更新的记录（用于客户端同步）
-    server_query = select(Meal).where(Meal.user_id == current_user.id)
+
+    delta = owned_meals
     if data.last_sync_at:
-        server_query = server_query.where(Meal.updated_at > data.last_sync_at)
-    server_query = server_query.order_by(Meal.updated_at.desc()).limit(100)
-    
-    result = await db.execute(server_query)
-    server_meals = result.scalars().all()
-    
+        delta = delta.where(Meal.updated_at > data.last_sync_at)
+    recent = await db.scalars(delta.order_by(Meal.updated_at.desc(), Meal.id.desc()).limit(100))
+    server_meals = {meal.id: meal for meal in recent}
+    if uploaded:
+        # Acknowledge submitted IDs even when the delta cursor skips them.
+        acknowledged = await db.scalars(owned_meals.where(Meal.client_id.in_(uploaded)).with_for_update())
+        server_meals.update((meal.id, meal) for meal in acknowledged)
+    ordered = sorted(server_meals.values(), key=lambda meal: (meal.updated_at, meal.id), reverse=True)
+
     return MealSyncResponse(
         synced_count=synced_count,
         conflicts=conflicts,
-        server_meals=[MealResponse.model_validate(m) for m in server_meals]
+        server_meals=[MealResponse.model_validate(meal) for meal in ordered],
     )
