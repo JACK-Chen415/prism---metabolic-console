@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prism 科学饮食与营养摄入管理系统 — 需求分析与 E-R 图汇报</title>
+<style>
+  :root {
+    --cover-bg: #0D2228;
+    --cover-line: #214650;
+    --mint-neon: #6CE3CE;
+    --mint-soft-dark: #B5D9D3;
+    --page-bg: #F6FAF9;
+    --surface: #FFFFFF;
+    --surface-tint: #EDF6F4;
+    --surface-blue: #EFF5F9;
+    --line: #D5E5E2;
+    --line-strong: #B4CECA;
+    --primary: #006E6A;
+    --primary-dark: #0A4D4A;
+    --steel: #1E4D6B;
+    --steel-soft: #E9F1F6;
+    --ink: #12262C;
+    --ink-sub: #426167;
+    --ink-muted: #6C868B;
+    --amber: #C2410C;
+    --amber-bg: #FDF2EC;
+    --blue: #1D4ED8;
+    --blue-bg: #EEF4FF;
+    --font-main: "Avenir Next", "Noto Sans CJK SC", "PingFang SC", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-main);
+    background: #081519;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body.present-mode {
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  body.present-mode .deck {
+    width: 1280px;
+    height: 720px;
+    position: relative;
+    transform-origin: center center;
+  }
+
+  body.present-mode .slide {
+    display: none;
+  }
+
+  body.present-mode .slide.active {
+    display: block;
+  }
+
+  body.present-mode.overview-mode {
+    overflow-y: auto;
+    display: block;
+    padding: 32px;
+  }
+
+  body.present-mode.overview-mode .deck {
+    width: 100%;
+    height: auto;
+    transform: none !important;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(560px, 1fr));
+    gap: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  body.present-mode.overview-mode .slide {
+    display: block;
+    zoom: 0.44;
+    cursor: pointer;
+    outline: 2px solid #214650;
+  }
+
+  body.export-mode {
+    background: #FFFFFF;
+    overflow: visible;
+  }
+
+  body.export-mode .deck {
+    width: 1280px;
+    display: block;
+  }
+
+  body.export-mode .slide {
+    display: block !important;
+    margin: 0;
+  }
+
+  body.export-mode .deck-ui {
+    display: none !important;
+  }
+
+  /* 固定 1280x720 画布 */
+  .slide {
+    width: 1280px;
+    height: 720px;
+    position: relative;
+    overflow: hidden;
+    background: var(--page-bg);
+  }
+
+  .slide.cover {
+    background: var(--cover-bg);
+    color: #FFFFFF;
+  }
+
+  /* 通用杂志级页眉与页脚 */
+  .eyebrow {
+    position: absolute;
+    left: 56px;
+    top: 34px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 1.4px;
+  }
+
+  .page-num {
+    position: absolute;
+    right: 56px;
+    top: 34px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-align: right;
+  }
+
+  .slide-title {
+    position: absolute;
+    left: 56px;
+    top: 62px;
+    width: 1120px;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .hdr-divider {
+    position: absolute;
+    left: 56px;
+    top: 112px;
+    width: 1168px;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .ftr-note {
+    position: absolute;
+    left: 56px;
+    bottom: 20px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+
+  .ftr-brand {
+    position: absolute;
+    right: 56px;
+    bottom: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    text-align: right;
+  }
+
+  /* ==================== SLIDE 1: 封面 ==================== */
+  .cover-eyebrow {
+    position: absolute;
+    left: 72px;
+    top: 96px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--mint-neon);
+    letter-spacing: 1.8px;
+  }
+
+  .cover-title {
+    position: absolute;
+    left: 72px;
+    top: 148px;
+    width: 680px;
+    font-size: 54px;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.22;
+  }
+
+  .cover-title .hi {
+    color: var(--mint-neon);
+  }
+
+  .cover-sub {
+    position: absolute;
+    left: 72px;
+    top: 308px;
+    width: 640px;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--mint-soft-dark);
+    line-height: 1.45;
+  }
+
+  .cover-hline {
+    position: absolute;
+    left: 72px;
+    top: 472px;
+    width: 636px;
+    height: 1px;
+    background: var(--cover-line);
+  }
+
+  .cover-meta-1 {
+    position: absolute;
+    left: 72px;
+    top: 498px;
+    width: 650px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+
+  .cover-meta-2 {
+    position: absolute;
+    left: 72px;
+    top: 534px;
+    width: 650px;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--mint-soft-dark);
+  }
+
+  .cover-meta-3 {
+    position: absolute;
+    left: 72px;
+    top: 568px;
+    width: 650px;
+    font-size: 14px;
+    font-weight: 400;
+    color: #7FA7A2;
+  }
+
+  .cover-vline {
+    position: absolute;
+    left: 774px;
+    top: 96px;
+    width: 1px;
+    height: 500px;
+    background: var(--cover-line);
+  }
+
+  .cover-kicker {
+    position: absolute;
+    left: 822px;
+    top: 96px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #7FA7A2;
+    letter-spacing: 1.5px;
+  }
+
+  .cover-big-num {
+    position: absolute;
+    left: 822px;
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--mint-neon);
+  }
+
+  .cover-big-lbl {
+    position: absolute;
+    left: 822px;
+    width: 380px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+
+  .cover-big-sub {
+    position: absolute;
+    left: 822px;
+    width: 380px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--mint-soft-dark);
+    line-height: 1.5;
+  }
+
+  .cover-rline {
+    position: absolute;
+    left: 822px;
+    width: 360px;
+    height: 1px;
+    background: var(--cover-line);
+  }
+
+  /* ==================== SLIDE 2: 需求与调研 ==================== */
+  .req-col-h {
+    position: absolute;
+    top: 132px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    letter-spacing: 0.8px;
+  }
+
+  .req-line {
+    position: absolute;
+    left: 56px;
+    width: 688px;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .req-role-tag {
+    position: absolute;
+    left: 56px;
+    width: 126px;
+    height: 26px;
+    background: var(--surface-tint);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .req-role-tag.admin {
+    background: var(--amber-bg);
+  }
+
+  .req-role-tag p {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .req-role-tag.admin p {
+    color: var(--amber);
+  }
+
+  .req-title {
+    position: absolute;
+    left: 56px;
+    width: 156px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .req-what {
+    position: absolute;
+    left: 224px;
+    width: 264px;
+    font-size: 14.5px;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  .req-check {
+    position: absolute;
+    left: 504px;
+    width: 240px;
+    font-size: 14.5px;
+    font-weight: 400;
+    color: var(--ink-sub);
+    line-height: 1.55;
+  }
+
+  .survey-panel {
+    position: absolute;
+    left: 778px;
+    top: 132px;
+    width: 446px;
+    height: 534px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  .survey-kicker {
+    position: absolute;
+    left: 804px;
+    top: 152px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 0.6px;
+  }
+
+  .survey-item-t {
+    position: absolute;
+    left: 804px;
+    width: 396px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .survey-item-b {
+    position: absolute;
+    left: 804px;
+    width: 396px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--ink-sub);
+    line-height: 1.52;
+  }
+
+  .survey-sep {
+    position: absolute;
+    left: 804px;
+    top: 368px;
+    width: 396px;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .survey-shot {
+    position: absolute;
+    left: 804px;
+    top: 386px;
+    width: 174px;
+    height: 255px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  .survey-callout-t {
+    position: absolute;
+    left: 996px;
+    width: 204px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .survey-callout-b {
+    position: absolute;
+    left: 996px;
+    width: 204px;
+    font-size: 13.5px;
+    font-weight: 400;
+    color: var(--ink-sub);
+    line-height: 1.5;
+  }
+
+  .survey-boundary-strip {
+    position: absolute;
+    left: 996px;
+    top: 562px;
+    width: 204px;
+    height: 80px;
+    background: var(--amber-bg);
+    border-radius: 6px;
+  }
+
+  .survey-boundary-txt {
+    position: absolute;
+    left: 1006px;
+    top: 572px;
+    width: 184px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--amber);
+    line-height: 1.45;
+  }
+
+  /* ==================== SLIDE 3: 核心 E-R 图 ==================== */
+  .er-board {
+    position: absolute;
+    left: 56px;
+    top: 128px;
+    width: 1168px;
+    height: 416px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  .er-svg {
+    position: absolute;
+    left: 56px;
+    top: 128px;
+    width: 1168px;
+    height: 416px;
+    pointer-events: none;
+  }
+
+  .er-domain-tag {
+    position: absolute;
+    left: 78px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+  }
+
+  .er-domain-tag.user { background: var(--steel-soft); }
+  .er-domain-tag.user p { font-size: 12.5px; font-weight: 700; color: var(--steel); }
+
+  .er-domain-tag.rule { background: var(--surface-tint); }
+  .er-domain-tag.rule p { font-size: 12.5px; font-weight: 700; color: var(--primary); }
+
+  .er-box {
+    position: absolute;
+    background: #FFFFFF;
+    border: 2px solid var(--primary);
+  }
+
+  .er-box.user-dom {
+    border-color: var(--steel);
+  }
+
+  .er-box-head {
+    position: absolute;
+    background: var(--primary);
+  }
+
+  .er-box-head.user-dom {
+    background: var(--steel);
+  }
+
+  .er-box-title {
+    position: absolute;
+    font-size: 14px;
+    font-weight: 700;
+    color: #FFFFFF;
+    text-align: center;
+  }
+
+  .er-box-body {
+    position: absolute;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.48;
+  }
+
+  .er-box-body .pk {
+    font-weight: 700;
+    color: var(--primary-dark);
+    text-decoration: underline;
+  }
+
+  .er-box-body .fk {
+    font-weight: 700;
+    color: var(--amber);
+  }
+
+  .er-box-body .uq {
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  .er-diamond {
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    background: var(--surface-tint);
+    border: 2px solid var(--primary);
+    transform: rotate(45deg);
+  }
+
+  .er-diamond.user-dom {
+    background: var(--steel-soft);
+    border-color: var(--steel);
+  }
+
+  .er-diamond-txt {
+    position: absolute;
+    width: 72px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    text-align: center;
+  }
+
+  .er-diamond-txt.user-dom {
+    color: var(--steel);
+  }
+
+  .er-card-num {
+    position: absolute;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    text-align: center;
+    width: 24px;
+  }
+
+  .er-rule-sub {
+    position: absolute;
+    width: 100px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  .er-tip-bg {
+    position: absolute;
+    left: 786px;
+    top: 162px;
+    width: 412px;
+    height: 108px;
+    background: var(--surface-blue);
+    border-radius: 8px;
+  }
+
+  .er-tip-t {
+    position: absolute;
+    left: 806px;
+    top: 176px;
+    width: 372px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--steel);
+  }
+
+  .er-tip-b {
+    position: absolute;
+    left: 806px;
+    top: 204px;
+    width: 372px;
+    font-size: 13.5px;
+    font-weight: 400;
+    color: var(--ink-sub);
+    line-height: 1.5;
+  }
+
+  .er-mn-pill {
+    position: absolute;
+    left: 500px;
+    top: 300px;
+    width: 576px;
+    height: 28px;
+    background: var(--blue-bg);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .er-mn-pill p {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  /* 底部两处答辩口径（无外框，极简分栏） */
+  .口径-dot {
+    position: absolute;
+    top: 564px;
+    width: 28px;
+    height: 28px;
+    background: var(--primary);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .口径-dot p {
+    font-size: 13px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+
+  .口径-title {
+    position: absolute;
+    top: 566px;
+    width: 520px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .口径-body {
+    position: absolute;
+    top: 598px;
+    width: 556px;
+    font-size: 14.5px;
+    font-weight: 400;
+    color: var(--ink-sub);
+    line-height: 1.55;
+  }
+
+  /* ==================== SLIDE 4: 关系模式 ==================== */
+  .tbl-wrap {
+    position: absolute;
+    left: 56px;
+    top: 132px;
+    width: 748px;
+    height: 534px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  .tbl-head-bg {
+    position: absolute;
+    left: 57px;
+    top: 133px;
+    width: 746px;
+    height: 40px;
+    background: var(--surface-tint);
+    border-radius: 9px 9px 0 0;
+  }
+
+  .tbl-th {
+    position: absolute;
+    top: 143px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+
+  .tbl-row-zebra {
+    position: absolute;
+    left: 57px;
+    width: 746px;
+    height: 82px;
+    background: #FAFDFC;
+  }
+
+  .tbl-row-line {
+    position: absolute;
+    left: 57px;
+    width: 746px;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .tbl-c1-zh {
+    position: absolute;
+    left: 74px;
+    width: 146px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .tbl-c1-en {
+    position: absolute;
+    left: 74px;
+    width: 146px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+
+  .tbl-c2 {
+    position: absolute;
+    left: 226px;
+    width: 392px;
+    font-size: 13.5px;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.48;
+  }
+
+  .tbl-c2 .pk {
+    font-weight: 700;
+    color: var(--primary-dark);
+    text-decoration: underline;
+  }
+
+  .tbl-c2 .fk {
+    font-weight: 700;
+    color: var(--amber);
+  }
+
+  .tbl-c2 .uq {
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  .tbl-c3 {
+    position: absolute;
+    left: 632px;
+    width: 158px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-sub);
+    line-height: 1.48;
+  }
+
+  .tbl-c3 .em-fk {
+    font-weight: 700;
+    color: var(--amber);
+  }
+
+  .tbl-c3 .em-uq {
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  .tbl-c3 .em-pk {
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  /* 右侧三大通俗原则（大号数字 + 细横线） */
+  .prin-num {
+    position: absolute;
+    left: 842px;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .prin-t {
+    position: absolute;
+    left: 892px;
+    width: 332px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .prin-b {
+    position: absolute;
+    left: 842px;
+    width: 382px;
+    font-size: 14.5px;
+    font-weight: 400;
+    color: var(--ink-sub);
+    line-height: 1.58;
+  }
+
+  .prin-line {
+    position: absolute;
+    left: 842px;
+    width: 382px;
+    height: 1px;
+    background: var(--line);
+  }
+
+  /* ==================== SLIDE 5: 验收证据 ==================== */
+  .tl-stem {
+    position: absolute;
+    left: 74px;
+    top: 158px;
+    width: 2px;
+    height: 210px;
+    background: var(--line-strong);
+  }
+
+  .tl-dot {
+    position: absolute;
+    left: 58px;
+    width: 34px;
+    height: 34px;
+    background: var(--primary);
+    border-radius: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tl-dot.warn {
+    background: var(--amber);
+  }
+
+  .tl-dot p {
+    font-size: 14px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+
+  .tl-title {
+    position: absolute;
+    left: 112px;
+    width: 604px;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .tl-body {
+    position: absolute;
+    left: 112px;
+    width: 604px;
+    font-size: 14.5px;
+    font-weight: 400;
+    color: var(--ink-sub);
+    line-height: 1.52;
+  }
+
+  .sql-panel {
+    position: absolute;
+    left: 56px;
+    top: 432px;
+    width: 656px;
+    height: 148px;
+    background: var(--cover-bg);
+    border-radius: 10px;
+  }
+
+  .sql-panel-h {
+    position: absolute;
+    left: 78px;
+    top: 446px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--mint-neon);
+  }
+
+  .sql-panel-code {
+    position: absolute;
+    left: 78px;
+    top: 474px;
+    width: 612px;
+    font-size: 13.5px;
+    font-weight: 400;
+    color: #E2F1EF;
+    line-height: 1.58;
+  }
+
+  .sql-panel-code .kw {
+    color: var(--mint-neon);
+    font-weight: 700;
+  }
+
+  .kpi-num {
+    position: absolute;
+    top: 600px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .kpi-lbl {
+    position: absolute;
+    top: 632px;
+    font-size: 13.5px;
+    font-weight: 400;
+    color: var(--ink-sub);
+  }
+
+  .proof-bg {
+    position: absolute;
+    left: 744px;
+    top: 132px;
+    width: 480px;
+    height: 534px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  .proof-img {
+    position: absolute;
+    top: 152px;
+    width: 208px;
+    height: 420px;
+    border-radius: 8px;
+  }
+
+  .proof-cap {
+    position: absolute;
+    top: 586px;
+    width: 208px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.48;
+    text-align: center;
+  }
+
+  .proof-subcap {
+    position: absolute;
+    top: 614px;
+    width: 208px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-sub);
+    line-height: 1.45;
+    text-align: center;
+  }
+
+  /* ==================== SLIDE 6: 附录全库 ER 图 ==================== */
+  .er-full-wrap {
+    position: absolute;
+    left: 56px;
+    top: 132px;
+    width: 748px;
+    height: 534px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  .er-full-img {
+    position: absolute;
+    left: 79px;
+    top: 140px;
+    width: 702px;
+    height: 517px;
+  }
+
+  .app-dot {
+    position: absolute;
+    left: 842px;
+    width: 10px;
+    height: 10px;
+    background: var(--primary);
+    border-radius: 5px;
+  }
+
+  .app-dot.steel { background: var(--steel); }
+  .app-dot.amber { background: var(--amber); }
+
+  .app-t {
+    position: absolute;
+    left: 862px;
+    width: 362px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .app-b {
+    position: absolute;
+    left: 862px;
+    width: 362px;
+    font-size: 14.5px;
+    font-weight: 400;
+    color: var(--ink-sub);
+    line-height: 1.58;
+  }
+
+  .app-line {
+    position: absolute;
+    left: 842px;
+    width: 382px;
+    height: 1px;
+    background: var(--line);
+  }
+
+  /* 浏览器交互控制条 */
+  .deck-ui {
+    position: fixed;
+    right: 24px;
+    bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(13, 34, 40, 0.92);
+    border: 1px solid #214650;
+    border-radius: 999px;
+    padding: 6px 12px;
+    z-index: 999;
+  }
+
+  .deck-ui button {
+    background: transparent;
+    border: 1px solid #214650;
+    color: #EDF6F4;
+    font-family: var(--font-main);
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .deck-ui button:hover {
+    background: #006E6A;
+    border-color: #006E6A;
+  }
+
+  .deck-ui span {
+    color: #6CE3CE;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 0 6px;
+  }
+</style>
+</head>
+<body class="present-mode">
+<div class="deck" id="deck">
+
+  <!-- ==================== SLIDE 1: 封面 ==================== -->
+  <section class="slide cover active">
+    <p class="cover-eyebrow">数据库系统课程设计  ·  实验 12 &amp; 17–18</p>
+    <h1 class="cover-title"><span class="hi">Prism</span> 科学饮食与<br>营养摄入管理系统</h1>
+    <p class="cover-sub">需求分析、核心 E-R 图与关系模式宣讲</p>
+
+    <div class="cover-hline"></div>
+    <p class="cover-meta-1">汇报人：陈嘉宏（24 级物联网工程 1 班 · 学号 202400502094）</p>
+    <p class="cover-meta-2">小组成员：[待按实际分组填写组员姓名、学号与分工]</p>
+    <p class="cover-meta-3">课程：数据库系统（IB01033） · 指导教师：戴戈南 · 2026 年 12 月</p>
+
+    <div class="cover-vline"></div>
+    <p class="cover-kicker">系统基线与实测规模</p>
+
+    <p class="cover-big-num" style="top: 142px;">MySQL 8.4</p>
+    <p class="cover-big-lbl" style="top: 198px;">InnoDB 引擎 · utf8mb4 编码</p>
+    <p class="cover-big-sub" style="top: 224px;">支持空库一键建表与重复导入，零重复行冲突</p>
+    <div class="cover-rline" style="top: 268px;"></div>
+
+    <p class="cover-big-num" style="top: 292px;">6 → 14 张表</p>
+    <p class="cover-big-lbl" style="top: 348px;">6 张核心表展开全库架构</p>
+    <p class="cover-big-sub" style="top: 374px;">串起个人记餐、食物目录与疾病饮食规则</p>
+    <div class="cover-rline" style="top: 418px;"></div>
+
+    <p class="cover-big-num" style="top: 442px;">50 / 50 项</p>
+    <p class="cover-big-lbl" style="top: 498px;">后端自动化回归测试全通过</p>
+    <p class="cover-big-sub" style="top: 524px;">含真实 MySQL 集成测试、外键拦截与前端构建</p>
+  </section>
+
+  <!-- ==================== SLIDE 2: 需求分析与调研 ==================== -->
+  <section class="slide">
+    <p class="eyebrow">01  需求分析与调研</p>
+    <p class="page-num">02 / 06</p>
+    <h2 class="slide-title">谁来用、做什么：四项核心功能与同类产品参考</h2>
+    <div class="hdr-divider"></div>
+
+    <!-- 左侧表头与四行清朗横线清单 -->
+    <p class="req-col-h" style="left: 56px;">角色与模块</p>
+    <p class="req-col-h" style="left: 224px;">用户能做什么</p>
+    <p class="req-col-h" style="left: 504px;">怎么算验收通过</p>
+    <div class="req-line" style="top: 158px;"></div>
+
+    <!-- Row 1 -->
+    <div class="req-role-tag" style="top: 178px;"><p>普通用户/管理员</p></div>
+    <p class="req-title" style="top: 214px;">登录与身体档案</p>
+    <p class="req-what" style="top: 178px;">用账号密码登录；填写性别、年龄和身高体重，自动算每天需要多少热量。</p>
+    <p class="req-check" style="top: 178px;">输错密码拒绝登录（401），资料刷新不丢失，两个账号互不串数据。</p>
+    <div class="req-line" style="top: 274px;"></div>
+
+    <!-- Row 2 -->
+    <div class="req-role-tag" style="top: 294px;"><p>普通用户</p></div>
+    <p class="req-title" style="top: 330px;">查食物与营养</p>
+    <p class="req-what" style="top: 294px;">首页按食物名字、别名或分类直接搜索，点开看每 100 克营养与出处。</p>
+    <p class="req-check" style="top: 294px;">分类加别名能精确搜到，缺失数值坦诚显示「未知/未记录」。</p>
+    <div class="req-line" style="top: 390px;"></div>
+
+    <!-- Row 3 -->
+    <div class="req-role-tag" style="top: 410px;"><p>普通用户</p></div>
+    <p class="req-title" style="top: 446px;">记三餐与日汇总</p>
+    <p class="req-what" style="top: 410px;">手动添加、修改或删除饮食记录，首页实时对照今天吃了多少和上限。</p>
+    <p class="req-check" style="top: 410px;">修改热量或删除记录后，首页数值和数据库 SUM / COUNT 完全一致。</p>
+    <div class="req-line" style="top: 506px;"></div>
+
+    <!-- Row 4 -->
+    <div class="req-role-tag admin" style="top: 526px;"><p>仅管理员 (403)</p></div>
+    <p class="req-title" style="top: 562px;">目录后台维护</p>
+    <p class="req-what" style="top: 526px;">先建分类再加食物；把分类改名后，底下挂的食物编码和关联都不乱。</p>
+    <p class="req-check" style="top: 526px;">删非空分类或被规则引用的食物报错拦截（409）；普通用户调写接口 403。</p>
+    <div class="req-line" style="top: 632px;"></div>
+
+    <!-- 右侧调研 + 真实首页截图 -->
+    <div class="survey-panel"></div>
+    <p class="survey-kicker">同类产品调研给我们的两条启发</p>
+
+    <p class="survey-item-t" style="top: 184px;">① MyFitnessPal → 把食物搜索放在首页最显眼处</p>
+    <p class="survey-item-b" style="top: 210px;">不用层层点进二级菜单，首页直接支持「名称/别名 + 分类下拉」组合检索。</p>
+
+    <p class="survey-item-t" style="top: 274px;">② Cronometer &amp; USDA → 目标写上限，每 100g 标出处</p>
+    <p class="survey-item-b" style="top: 302px;">首页用「已摄入 / 建议量或上限」区分热量与钠嘌呤；食物统一按每 100 克记录并带出处。</p>
+
+    <div class="survey-sep"></div>
+
+    <!-- 裁剪首页图 470:690 -> 174x255 -->
+    <img class="survey-shot" src="assets/02-home-crop.png" alt="Prism 首页实景：今日摄入对照与分类检索" />
+
+    <p class="survey-callout-t" style="top: 392px;">← 今日摄入与目标对照</p>
+    <p class="survey-callout-b" style="top: 416px;">能量、钠、嘌呤分单位显示已摄入与每日上限</p>
+
+    <p class="survey-callout-t" style="top: 478px;">← 首页直达目录搜索</p>
+    <p class="survey-callout-b" style="top: 502px;">输入别名 + 选分类立即查出每 100g 详情</p>
+
+    <div class="survey-boundary-strip"></div>
+    <p class="survey-boundary-txt"><b>口径边界：</b>饮料常用份量可标毫升，但营养按每 100g 算，不做隐含 ml→g 换算。</p>
+
+    <p class="ftr-note">依据：《系统需求与调研》· 参考 MyFitnessPal / Cronometer / USDA FoodData Central</p>
+    <p class="ftr-brand">Prism · 数据库系统课设</p>
+  </section>
+
+  <!-- ==================== SLIDE 3: 核心 E-R 图 ==================== -->
+  <section class="slide">
+    <p class="eyebrow">02  核心概念模型（E-R 图）</p>
+    <p class="page-num">03 / 06</p>
+    <h2 class="slide-title">核心 E-R 图：个人记餐与食物规则两条主线</h2>
+    <div class="hdr-divider"></div>
+
+    <div class="er-board"></div>
+
+    <!-- SVG 连线层：只画连线与虚线，文字均由原生 HTML 承载 -->
+    <svg class="er-svg" viewBox="0 0 1168 416" xmlns="http://www.w3.org/2000/svg">
+      <!-- 上排 个人记餐线 (钢蓝 #1E4D6B) -->
+      <line x1="252" y1="84" x2="314" y2="84" stroke="#1E4D6B" stroke-width="2.2" />
+      <line x1="394" y1="84" x2="432" y2="84" stroke="#1E4D6B" stroke-width="2.2" />
+      <line x1="674" y1="84" x2="730" y2="84" stroke="#9BB5B1" stroke-width="2" stroke-dasharray="5,4" />
+
+      <!-- 下排 食物规则线 (翡翠青 #006E6A) -->
+      <line x1="194" y1="304" x2="218" y2="304" stroke="#006E6A" stroke-width="2.2" />
+      <line x1="298" y1="304" x2="322" y2="304" stroke="#006E6A" stroke-width="2.2" />
+
+      <line x1="506" y1="304" x2="530" y2="304" stroke="#006E6A" stroke-width="2.2" />
+      <line x1="610" y1="304" x2="634" y2="304" stroke="#006E6A" stroke-width="2.2" />
+
+      <line x1="822" y1="304" x2="846" y2="304" stroke="#006E6A" stroke-width="2.2" />
+      <line x1="926" y1="304" x2="950" y2="304" stroke="#006E6A" stroke-width="2.2" />
+
+      <!-- M:N 虚线跨接括弧：食物(414) <-> 疾病(1047) -->
+      <path d="M 414 236 L 414 214 L 1047 214 L 1047 236" fill="none" stroke="#1D4ED8" stroke-width="1.8" stroke-dasharray="5,4" />
+    </svg>
+
+    <!-- 上排域标识 -->
+    <div class="er-domain-tag user" style="top: 140px;"><p>个人记餐主线</p></div>
+
+    <!-- 实体 1：用户 -->
+    <div class="er-box user-dom" style="left: 78px; top: 170px; width: 230px; height: 108px;"></div>
+    <div class="er-box-head user-dom" style="left: 80px; top: 172px; width: 226px; height: 28px;"></div>
+    <p class="er-box-title" style="left: 80px; top: 176px; width: 226px;">用户 · users</p>
+    <p class="er-box-body" style="left: 90px; top: 206px; width: 206px;">
+      <span class="pk">id</span> (主码) · <span class="uq">phone</span> (唯一)<br>
+      昵称, 性别, 年龄, 身高体重<br>
+      is_admin（管理员标志）
+    </p>
+
+    <!-- 联系 1：记录 -->
+    <div class="er-diamond user-dom" data-pptx-shape="diamond" style="left: 382px; top: 184px;"></div>
+    <p class="er-diamond-txt user-dom" style="left: 374px; top: 203px;">记录</p>
+    <p class="er-card-num" style="left: 318px; top: 186px;">1</p>
+    <p class="er-card-num" style="left: 454px; top: 186px;">N</p>
+    <p class="er-rule-sub" style="left: 360px; top: 256px;">级联清理</p>
+
+    <!-- 实体 2：饮食记录 -->
+    <div class="er-box user-dom" style="left: 488px; top: 164px; width: 242px; height: 118px;"></div>
+    <div class="er-box-head user-dom" style="left: 490px; top: 166px; width: 238px; height: 28px;"></div>
+    <p class="er-box-title" style="left: 490px; top: 170px; width: 238px;">饮食记录 · meals</p>
+    <p class="er-box-body" style="left: 500px; top: 200px; width: 218px;">
+      <span class="pk">id</span> (主码) · <span class="fk">user_id</span> (外码)<br>
+      <span class="uq">client_id</span>, 食物名称, 份量<br>
+      热量, 钠, 嘌呤, 日期, 餐别
+    </p>
+
+    <!-- 右上通俗解读 -->
+    <div class="er-tip-bg"></div>
+    <p class="er-tip-t">为什么饮食记录不直接外键连「食物表」？</p>
+    <p class="er-tip-b">系统把吃那顿时的食物名、份量和营养值直接存成历史快照——这样既能记录目录里没有的自创食物，管理员改食物表也不会篡改过去账本。</p>
+
+    <!-- M:N 横幅 -->
+    <div class="er-mn-pill">
+      <p>疾病 ↔ 食物是多对多（M:N）关系 → 经「饮食规则」表拆解，限制 (疾病, 食物) 不重复</p>
+    </div>
+
+    <!-- 下排域标识 -->
+    <div class="er-domain-tag rule" style="top: 330px;"><p>食物与规则主线</p></div>
+
+    <!-- 实体 3：食物分类 -->
+    <div class="er-box" style="left: 78px; top: 366px; width: 172px; height: 118px;"></div>
+    <div class="er-box-head" style="left: 80px; top: 368px; width: 168px; height: 28px;"></div>
+    <p class="er-box-title" style="left: 80px; top: 372px; width: 168px;">食物分类</p>
+    <p class="er-box-body" style="left: 90px; top: 404px; width: 148px;">
+      food_categories<br>
+      <span class="pk">category_code</span> (主码)<br>
+      name_zh（中文名）
+    </p>
+
+    <!-- 联系 2：归属 -->
+    <div class="er-diamond" data-pptx-shape="diamond" style="left: 286px; top: 404px;"></div>
+    <p class="er-diamond-txt" style="left: 278px; top: 423px;">归属</p>
+    <p class="er-card-num" style="left: 254px; top: 406px;">1</p>
+    <p class="er-card-num" style="left: 350px; top: 406px;">N</p>
+    <p class="er-rule-sub" style="left: 264px; top: 476px;">禁止删非空</p>
+
+    <!-- 实体 4：食物 -->
+    <div class="er-box" style="left: 378px; top: 364px; width: 184px; height: 122px;"></div>
+    <div class="er-box-head" style="left: 380px; top: 366px; width: 180px; height: 28px;"></div>
+    <p class="er-box-title" style="left: 380px; top: 370px; width: 180px;">食物 · food_items</p>
+    <p class="er-box-body" style="left: 388px; top: 400px; width: 166px;">
+      <span class="pk">id</span> (主码) · <span class="uq">food_code</span><br>
+      <span class="fk">category</span> (外码)<br>
+      名称, 别名, 每100g营养
+    </p>
+
+    <!-- 联系 3：受约束 -->
+    <div class="er-diamond" data-pptx-shape="diamond" style="left: 598px; top: 404px;"></div>
+    <p class="er-diamond-txt" style="left: 590px; top: 423px;">关联</p>
+    <p class="er-card-num" style="left: 566px; top: 406px;">1</p>
+    <p class="er-card-num" style="left: 662px; top: 406px;">N</p>
+    <p class="er-rule-sub" style="left: 576px; top: 476px;">禁止删引用</p>
+
+    <!-- 实体 5：饮食规则 -->
+    <div class="er-box" style="left: 690px; top: 364px; width: 188px; height: 122px;"></div>
+    <div class="er-box-head" style="left: 692px; top: 366px; width: 184px; height: 28px;"></div>
+    <p class="er-box-title" style="left: 692px; top: 370px; width: 184px;">饮食规则</p>
+    <p class="er-box-body" style="left: 700px; top: 400px; width: 170px;">
+      disease_food_rules<br>
+      <span class="pk">id</span> (主码) · <span class="uq">rule_code</span><br>
+      <span class="fk">disease_code</span> · <span class="fk">food_code</span>
+    </p>
+
+    <!-- 联系 4：适用 -->
+    <div class="er-diamond" data-pptx-shape="diamond" style="left: 914px; top: 404px;"></div>
+    <p class="er-diamond-txt" style="left: 906px; top: 423px;">适用</p>
+    <p class="er-card-num" style="left: 882px; top: 406px;">N</p>
+    <p class="er-card-num" style="left: 978px; top: 406px;">1</p>
+    <p class="er-rule-sub" style="left: 892px; top: 476px;">级联清理</p>
+
+    <!-- 实体 6：疾病 -->
+    <div class="er-box" style="left: 1006px; top: 364px; width: 192px; height: 122px;"></div>
+    <div class="er-box-head" style="left: 1008px; top: 366px; width: 188px; height: 28px;"></div>
+    <p class="er-box-title" style="left: 1008px; top: 370px; width: 188px;">疾病 · diseases</p>
+    <p class="er-box-body" style="left: 1016px; top: 400px; width: 172px;">
+      <span class="pk">id</span> (主码)<br>
+      <span class="uq">disease_code</span> (唯一)<br>
+      疾病名称, 简介, 风险提示
+    </p>
+
+    <!-- 底部两处答辩口径（无外框，极简分栏） -->
+    <div class="口径-dot" style="left: 56px;"><p>1</p></div>
+    <p class="口径-title" style="left: 94px;">答辩口径一：为什么 meals 只留用户外键？</p>
+    <p class="口径-body" style="left: 56px;">记录行自带食物名称、份量和营养快照，既能记目录之外的食物，又能保留历史真实数据；同时用 (user_id, client_id) 防止断网重连重复保存。</p>
+
+    <div class="口径-dot" style="left: 656px;"><p>2</p></div>
+    <p class="口径-title" style="left: 694px;">答辩口径二：多对多规则表的主键怎么定？</p>
+    <p class="口径-body" style="left: 656px;">disease_food_rules 用自增 id 作主键方便后续关联出处表，同时用 (disease_code, food_code) 作为联合候选键加 UNIQUE 防止重复规则（全库图见附录）。</p>
+
+    <p class="ftr-note">图例：下划线为主码（PK） · 橙字为外码（FK） · 蓝字为唯一键（UNIQUE）</p>
+    <p class="ftr-brand">Prism · 核心 E-R 模型</p>
+  </section>
+
+  <!-- ==================== SLIDE 4: 关系模式 ==================== -->
+  <section class="slide">
+    <p class="eyebrow">03  关系模式与约束</p>
+    <p class="page-num">04 / 06</p>
+    <h2 class="slide-title">关系模式：6 张核心表怎么转、主外键和唯一约束怎么定</h2>
+    <div class="hdr-divider"></div>
+
+    <!-- 左侧现代极简规范表 -->
+    <div class="tbl-wrap"></div>
+    <div class="tbl-head-bg"></div>
+    <p class="tbl-th" style="left: 74px;">表名（中 / 英）</p>
+    <p class="tbl-th" style="left: 226px;">关系模式字段（带下划线为主码 PK）</p>
+    <p class="tbl-th" style="left: 632px;">关键外键与唯一约束</p>
+
+    <!-- Row 1: users -->
+    <div class="tbl-row-line" style="top: 173px;"></div>
+    <p class="tbl-c1-zh" style="top: 186px;">1. 用户</p>
+    <p class="tbl-c1-en" style="top: 210px;">users</p>
+    <p class="tbl-c2" style="top: 186px;">(<span class="pk">id</span>, <span class="uq">phone</span>, password_hash, nickname, gender, age, height, weight, is_admin)</p>
+    <p class="tbl-c3" style="top: 186px;"><span class="em-pk">PK</span> id<br><span class="em-uq">UQ</span> phone 不可重复</p>
+
+    <!-- Row 2: meals -->
+    <div class="tbl-row-zebra" style="top: 255px;"></div>
+    <div class="tbl-row-line" style="top: 255px;"></div>
+    <p class="tbl-c1-zh" style="top: 268px;">2. 饮食记录</p>
+    <p class="tbl-c1-en" style="top: 292px;">meals</p>
+    <p class="tbl-c2" style="top: 268px;">(<span class="pk">id</span>, <span class="fk">user_id</span>, <span class="uq">client_id</span>, name, portion, calories, sodium, purine, meal_type, record_date)</p>
+    <p class="tbl-c3" style="top: 268px;"><span class="em-fk">FK</span> user_id (级联删)<br><span class="em-uq">UQ</span> (user_id, client_id)</p>
+
+    <!-- Row 3: food_categories -->
+    <div class="tbl-row-line" style="top: 337px;"></div>
+    <p class="tbl-c1-zh" style="top: 354px;">3. 食物分类</p>
+    <p class="tbl-c1-en" style="top: 378px;">food_categories</p>
+    <p class="tbl-c2" style="top: 358px;">(<span class="pk">category_code</span>, name_zh)</p>
+    <p class="tbl-c3" style="top: 352px;"><span class="em-pk">PK</span> category_code<br>改名不改编码</p>
+
+    <!-- Row 4: food_items -->
+    <div class="tbl-row-zebra" style="top: 419px;"></div>
+    <div class="tbl-row-line" style="top: 419px;"></div>
+    <p class="tbl-c1-zh" style="top: 432px;">4. 食物目录</p>
+    <p class="tbl-c1-en" style="top: 456px;">food_items</p>
+    <p class="tbl-c2" style="top: 430px;">(<span class="pk">id</span>, <span class="uq">food_code</span>, name_zh, <span class="fk">category</span>, aliases_json, calories_per_100g, sodium_per_100g, nutrition_source)</p>
+    <p class="tbl-c3" style="top: 432px;"><span class="em-fk">FK</span> category (RESTRICT)<br><span class="em-uq">UQ</span> food_code</p>
+
+    <!-- Row 5: diseases -->
+    <div class="tbl-row-line" style="top: 501px;"></div>
+    <p class="tbl-c1-zh" style="top: 516px;">5. 疾病</p>
+    <p class="tbl-c1-en" style="top: 540px;">diseases</p>
+    <p class="tbl-c2" style="top: 516px;">(<span class="pk">id</span>, <span class="uq">disease_code</span>, name_zh, aliases_json, summary, risk_note)</p>
+    <p class="tbl-c3" style="top: 516px;"><span class="em-pk">PK</span> id<br><span class="em-uq">UQ</span> disease_code</p>
+
+    <!-- Row 6: disease_food_rules -->
+    <div class="tbl-row-zebra" style="top: 583px;"></div>
+    <div class="tbl-row-line" style="top: 583px;"></div>
+    <p class="tbl-c1-zh" style="top: 596px;">6. 饮食规则</p>
+    <p class="tbl-c1-en" style="top: 620px;">disease_food_rules</p>
+    <p class="tbl-c2" style="top: 594px;">(<span class="pk">id</span>, <span class="uq">rule_code</span>, <span class="fk">disease_code</span>, <span class="fk">food_code</span>, recommendation_level, summary_note)</p>
+    <p class="tbl-c3" style="top: 594px;"><span class="em-fk">FK</span> disease / food<br><span class="em-uq">UQ</span> (disease, food)</p>
+
+    <!-- 右侧三大通俗原则 -->
+    <p class="prin-num" style="top: 136px;">01</p>
+    <p class="prin-t" style="top: 144px;">一对多直接合并，不建多余表</p>
+    <p class="prin-b" style="top: 184px;">分类与食物、用户与记录都是 1:N，直接把 1 端编码作为外键放进 N 端。分类名只存一处，改名不需逐行改食物；按用户和日期算日摄入也只需查一张表。</p>
+    <div class="prin-line" style="top: 298px;"></div>
+
+    <p class="prin-num" style="top: 316px;">02</p>
+    <p class="prin-t" style="top: 324px;">多对多拆成规则表，联合唯一防重</p>
+    <p class="prin-b" style="top: 364px;">一种病对应多种食物、一种食物也关联多种病，必须独立建 disease_food_rules 表存放推荐等级。通过 UNIQUE(disease_code, food_code) 保证同一组合不重复录入。</p>
+    <div class="prin-line" style="top: 478px;"></div>
+
+    <p class="prin-num" style="top: 496px;">03</p>
+    <p class="prin-t" style="top: 504px;">删数据时的数据库安全兜底</p>
+    <p class="prin-b" style="top: 544px;">基础目录用 <b>RESTRICT</b>：只要分类下还有食物、或食物还被规则引用，MySQL 直接拒绝删除（返回 409）。个人数据用 <b>CASCADE</b>：注销用户时连带清理他的记录与规则。</p>
+
+    <p class="ftr-note">依据：backend/mysql_migrations/0001_schema.sql · 满足 3NF/BCNF，无冗余传递依赖</p>
+    <p class="ftr-brand">Prism · 关系模式</p>
+  </section>
+
+  <!-- ==================== SLIDE 5: 验收证据 ==================== -->
+  <section class="slide">
+    <p class="eyebrow">04  数据库完整性验收实测</p>
+    <p class="page-num">05 / 06</p>
+    <h2 class="slide-title">实测闭环：删非空分类被数据库拦住，清关联后再删成功</h2>
+    <div class="hdr-divider"></div>
+
+    <!-- 左侧竖向时间线 -->
+    <div class="tl-stem"></div>
+
+    <div class="tl-dot warn" style="top: 142px;"><p>01</p></div>
+    <p class="tl-title" style="top: 144px;">直接删非空分类 → 被 MySQL 外键拒绝（返回 409）</p>
+    <p class="tl-body" style="top: 176px;">管理员新增分类「课设果品240431」并添加「演示香梨 (prism-demo-240431)」。此时直接删分类会被外键拦截，原数据完整保留；删规则引用中的食物同样返回 409。</p>
+
+    <div class="tl-dot" style="top: 248px;"><p>02</p></div>
+    <p class="tl-title" style="top: 250px;">先删掉演示食物 → 解除子表外键占用（返回 204）</p>
+    <p class="tl-body" style="top: 282px;">管理员先把测试食物「演示香梨」删掉，确认 food_items 里已没有任何行指向目标分类。（普通用户若直接调写接口，后端返回 403 拒绝）</p>
+
+    <div class="tl-dot" style="top: 350px;"><p>03</p></div>
+    <p class="tl-title" style="top: 352px;">再删空分类 → 数据库校验放行，删库成功（返回 204）</p>
+    <p class="tl-body" style="top: 384px;">再次点击删除空分类，事务正常提交，页面上方弹出绿色提示「分类已删除」。</p>
+
+    <!-- 深色 SQL 证据块 -->
+    <div class="sql-panel"></div>
+    <p class="sql-panel-h">指回建表 SQL（backend/mysql_migrations/0001_schema.sql）</p>
+    <p class="sql-panel-code">
+      CONSTRAINT <span class="kw">fk_catalog_food_category</span> FOREIGN KEY (category)<br>
+      &nbsp;&nbsp;REFERENCES food_categories (category_code) <span class="kw">ON DELETE RESTRICT</span>;<br>
+      CONSTRAINT <span class="kw">fk_rules_food</span> FOREIGN KEY (food_code)<br>
+      &nbsp;&nbsp;REFERENCES food_items (food_code) <span class="kw">ON DELETE RESTRICT</span>;
+    </p>
+
+    <!-- 底部极简数字背书（无外框） -->
+    <p class="kpi-num" style="left: 56px;">MySQL 8.4.13</p>
+    <p class="kpi-lbl" style="left: 56px;">空库建表与重复导入 0 重复</p>
+
+    <p class="kpi-num" style="left: 292px;">50 项测试全过</p>
+    <p class="kpi-lbl" style="left: 292px;">含真实 MySQL 集成测试</p>
+
+    <p class="kpi-num" style="left: 500px;">前端构建 + 去重</p>
+    <p class="kpi-lbl" style="left: 500px;">TSC、Vite 及断网重连均通过</p>
+
+    <!-- 右侧双图实拍证据 (470:950 -> 208x420) -->
+    <div class="proof-bg"></div>
+    <img class="proof-img" src="assets/01-catalog-manage.png" alt="新增演示食物并绑定分类" style="left: 766px;" />
+    <p class="proof-cap" style="left: 766px;">① 新增演示食物并绑定分类</p>
+    <p class="proof-subcap" style="left: 766px;">触发外键参照保护，不可直接删分类</p>
+
+    <img class="proof-img" src="assets/03-catalog-delete.png" alt="先删食物再删空分类提示分类已删除" style="left: 994px;" />
+    <p class="proof-cap" style="left: 994px;">② 清空引用后再删空分类</p>
+    <p class="proof-subcap" style="left: 994px;">删除成功，页面提示「分类已删除」</p>
+
+    <p class="ftr-note">实测日期：2026-12-05 · 浏览器实录与 test_mysql_course.py 双向验证</p>
+    <p class="ftr-brand">Prism · 验收证据</p>
+  </section>
+
+  <!-- ==================== SLIDE 6: 附录 全库 E-R 图 ==================== -->
+  <section class="slide">
+    <p class="eyebrow">附录  全库架构（14 张 InnoDB 数据表）</p>
+    <p class="page-num">06 / 06</p>
+    <h2 class="slide-title">全库 E-R 图：6 张核心表之外的三大扩展模块</h2>
+    <div class="hdr-divider"></div>
+
+    <!-- Exact ratio 1824:1344 -> 716x518 -->
+    <div class="er-full-wrap"></div>
+    <img class="er-full-img" src="assets/full-er.png" alt="Prism 全库 14 表 E-R 图" />
+
+    <!-- 右侧极简分色清单（无套框） -->
+    <div class="app-dot steel" style="top: 156px;"></div>
+    <p class="app-t" style="top: 148px;">用户互动与档案扩展（+4 张表）</p>
+    <p class="app-b" style="top: 180px;">包含健康档案（health_conditions）、AI 对话会话与消息（chat_sessions / chat_messages）以及应用内提醒（app_messages）。删除用户时通过外键自动级联清理（CASCADE）。</p>
+    <div class="app-line" style="top: 294px;"></div>
+
+    <div class="app-dot" style="top: 322px;"></div>
+    <p class="app-t" style="top: 314px;">指南出处与档案映射（+3 张表）</p>
+    <p class="app-b" style="top: 346px;">knowledge_sources 存权威指南文献；rule_source_maps 用「规则 + 来源 + 段落」三列联合唯一把每条建议追溯到原文；health_condition_mappings 把用户口语档案归并为标准疾病编码。</p>
+    <div class="app-line" style="top: 472px;"></div>
+
+    <div class="app-dot amber" style="top: 500px;"></div>
+    <p class="app-t" style="top: 492px;">规则判定审计日志（+1 张表）</p>
+    <p class="app-b" style="top: 524px;">knowledge_audit_logs 记录每次规则判定轨迹。对用户与会话的外键采用 <b>ON DELETE SET NULL</b>，删账号也保留审计记录。core_v1 种子共导入 9 分类、26 食物、4 疾病、10 来源、104 规则与 163 条引用。</p>
+
+    <p class="ftr-note">源码位置：docs/course/ER.dot · docs/course/ER.png · docs/course/数据字典.md</p>
+    <p class="ftr-brand">Prism · 附录全库图</p>
+  </section>
+
+</div>
+
+<!-- 浏览器交互控制条（导出时自动隐藏） -->
+<div class="deck-ui" id="deckUi">
+  <button id="prevBtn" type="button">← 上一页</button>
+  <span id="pageIndicator">1 / 6</span>
+  <button id="nextBtn" type="button">下一页 →</button>
+  <button id="overviewBtn" type="button">总览 (G)</button>
+</div>
+
+<script>
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('export') === '1') {
+    document.body.classList.remove('present-mode');
+    document.body.classList.add('export-mode');
+    return;
+  }
+
+  const deck = document.getElementById('deck');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const indicator = document.getElementById('pageIndicator');
+  let current = 0;
+
+  function showSlide(idx) {
+    current = Math.max(0, Math.min(slides.length - 1, idx));
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    indicator.textContent = (current + 1) + ' / ' + slides.length;
+  }
+
+  function fitScale() {
+    if (document.body.classList.contains('overview-mode')) {
+      deck.style.transform = 'none';
+      return;
+    }
+    const sx = (window.innerWidth - 32) / 1280;
+    const sy = (window.innerHeight - 32) / 720;
+    const scale = Math.min(sx, sy);
+    deck.style.transform = 'scale(' + scale.toFixed(4) + ')';
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => showSlide(current - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => showSlide(current + 1));
+  document.getElementById('overviewBtn').addEventListener('click', () => {
+    document.body.classList.toggle('overview-mode');
+    fitScale();
+  });
+
+  slides.forEach((s, i) => {
+    s.addEventListener('click', () => {
+      if (document.body.classList.contains('overview-mode')) {
+        document.body.classList.remove('overview-mode');
+        showSlide(i);
+        fitScale();
+      }
+    });
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault();
+      showSlide(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      showSlide(current - 1);
+    } else if (e.key === 'g' || e.key === 'G') {
+      document.body.classList.toggle('overview-mode');
+      fitScale();
+    }
+  });
+
+  window.addEventListener('resize', fitScale);
+  showSlide(0);
+  fitScale();
+})();
+</script>
+</body>
+</html>

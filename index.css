@@ -11,3 +11,71 @@ html, body, #root {
 body {
   margin: 0;
 }
+
+@keyframes prism-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes prism-breathe {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes prism-float {
+  0%, 100% {
+    transform: translateY(0.5px);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes prism-sheen {
+  0%, 62% {
+    opacity: 0;
+    transform: translateX(-140%) rotate(25deg);
+  }
+  74% {
+    opacity: 0.42;
+  }
+  88%, 100% {
+    opacity: 0;
+    transform: translateX(160%) rotate(25deg);
+  }
+}
+
+.prism-orbit {
+  animation: prism-orbit 6s linear infinite;
+}
+
+.prism-breathe {
+  animation: prism-breathe 3.8s ease-in-out infinite;
+}
+
+.prism-float {
+  animation: prism-float 3.6s ease-in-out infinite;
+}
+
+.prism-sheen {
+  animation: prism-sheen 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prism-orbit,
+  .prism-breathe,
+  .prism-float,
+  .prism-sheen {
+    animation: none !important;
+  }
+}

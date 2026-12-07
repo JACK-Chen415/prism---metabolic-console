@@ -212,7 +212,13 @@ const HomeView: React.FC<HomeViewProps> = ({ signedIn, admin, onViewChange, meal
       </section>
 
       {signedIn ? <FoodCatalog admin={admin} /> : (
-        <button className="mx-4 rounded-xl border border-white/20 py-3 text-white" onClick={() => onViewChange(View.LOGIN)}>登录后查看食物目录</button>
+        <button
+          className="mx-4 mt-2 flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-surface-dark/90 py-3.5 text-sm font-serif font-bold tracking-wide text-slate-200 hover:border-primary/40 hover:text-primary transition-all"
+          onClick={() => onViewChange(View.LOGIN)}
+        >
+          <span className="material-symbols-outlined text-[18px] text-primary">restaurant_menu</span>
+          <span>登录后查看食物目录</span>
+        </button>
       )}
 
       <div className="relative h-px w-full my-6 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
