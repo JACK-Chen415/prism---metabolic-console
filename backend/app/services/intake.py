@@ -405,6 +405,7 @@ class IntakeService:
         user: User,
         conditions: list[HealthCondition],
         data: TextParseRequest,
+        intent_confirmed: bool = False,
     ) -> IntakeDraftSessionResponse:
         normalized = await self.knowledge_service.normalize_conditions(db, conditions)
         record_date = data.record_date or date.today()
@@ -424,7 +425,7 @@ class IntakeService:
             or self._detect_time_hint(context_text)
         )
 
-        if not self._looks_like_meal_log_text(current_text) and not use_context_completion:
+        if not current_text or (not intent_confirmed and not self._looks_like_meal_log_text(current_text) and not use_context_completion):
             await self._write_parse_audit(
                 db,
                 route_name="/api/intake/text/parse",
@@ -443,7 +444,7 @@ class IntakeService:
 
         meal_type = self._infer_meal_type(
             current_text if current_segments or not context_text else context_text,
-            data.meal_time_hint,
+            time_hint,
         )
         food_segments = current_segments or (context_segments if use_context_completion else [])
         global_taste_notes = self._extract_taste_cues(current_text)[1]

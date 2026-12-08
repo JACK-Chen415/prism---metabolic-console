@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { IntakeDraftSession, View } from '../../types';
 import { IntakeAPI, TokenManager } from '../../services/api';
 import { optimizeCanvasImage, optimizeImageFile } from '../../services/imageOptimization';
+import { gsap, useGSAP } from '../../utils/gsap';
 
 interface CameraViewProps {
   onViewChange: (view: View) => void;
@@ -9,8 +10,12 @@ interface CameraViewProps {
 }
 
 const CameraView: React.FC<CameraViewProps> = ({ onViewChange, onPendingIntakeSessionChange }) => {
+  const cameraRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const reticleRef = useRef<HTMLDivElement>(null);
+  const scanLineRef = useRef<HTMLDivElement>(null);
+  const scanStatusRef = useRef<HTMLSpanElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [torchActive, setTorchActive] = useState(false);
   const [hasTorch, setHasTorch] = useState(false);
@@ -21,6 +26,54 @@ const CameraView: React.FC<CameraViewProps> = ({ onViewChange, onPendingIntakeSe
     : error?.includes('拍照')
       ? '拍摄没有完成'
       : '相机暂时不可用';
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, (context) => {
+        if (context.conditions?.reduceMotion) return;
+        if (error && !isProcessing) return;
+
+        if (isProcessing) {
+          if (scanLineRef.current) {
+            gsap.fromTo(
+              scanLineRef.current,
+              { y: 8, opacity: 0.9 },
+              { y: 244, opacity: 1, duration: 1.3, ease: 'sine.inOut', repeat: -1, yoyo: true }
+            );
+          }
+          if (reticleRef.current) {
+            const corners = reticleRef.current.querySelectorAll('.reticle-corner');
+            if (corners.length > 0) {
+              gsap.to(corners, {
+                scale: 1.08,
+                opacity: 1,
+                duration: 0.65,
+                ease: 'sine.inOut',
+                repeat: -1,
+                yoyo: true,
+              });
+            }
+          }
+          if (scanStatusRef.current) {
+            gsap.fromTo(
+              scanStatusRef.current,
+              { opacity: 0.65 },
+              { opacity: 1, duration: 0.85, ease: 'sine.inOut', repeat: -1, yoyo: true }
+            );
+          }
+        } else if (reticleRef.current) {
+          gsap.fromTo(
+            reticleRef.current,
+            { scale: 1, opacity: 0.72 },
+            { scale: 1.03, opacity: 1, duration: 2.4, ease: 'sine.inOut', repeat: -1, yoyo: true }
+          );
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: cameraRef, dependencies: [isProcessing, error] }
+  );
 
   useEffect(() => {
     startCamera();
@@ -140,7 +193,7 @@ const CameraView: React.FC<CameraViewProps> = ({ onViewChange, onPendingIntakeSe
   };
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black flex flex-col items-center justify-between">
+    <div ref={cameraRef} className="fixed inset-0 z-[60] bg-black flex flex-col items-center justify-between">
       <input
         type="file"
         accept="image/*"
@@ -175,15 +228,23 @@ const CameraView: React.FC<CameraViewProps> = ({ onViewChange, onPendingIntakeSe
           <div className="w-10"></div>
         </div>
 
-        {!error && (
+        {(!error || isProcessing) && (
           <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-            <div className="w-64 h-64 border border-white/30 rounded-3xl relative">
-              <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-primary rounded-tl-xl"></div>
-              <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-primary rounded-tr-xl"></div>
-              <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-primary rounded-bl-xl"></div>
-              <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-primary rounded-br-xl"></div>
+            <div ref={reticleRef} className="w-64 h-64 border border-white/30 rounded-3xl relative overflow-hidden">
+              <div className="reticle-corner absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-primary rounded-tl-xl"></div>
+              <div className="reticle-corner absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-primary rounded-tr-xl"></div>
+              <div className="reticle-corner absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-primary rounded-bl-xl"></div>
+              <div className="reticle-corner absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-primary rounded-br-xl"></div>
+              {isProcessing && (
+                <div ref={scanLineRef} className="absolute left-3 right-3 top-0 pointer-events-none">
+                  <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_12px_rgba(17,196,212,0.8)]" />
+                  <div className="h-5 w-full bg-gradient-to-b from-primary/20 to-transparent" />
+                </div>
+              )}
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-white/60 text-xs tracking-wider animate-pulse">对准食物后拍摄</span>
+                <span ref={scanStatusRef} className={`text-xs tracking-wider ${isProcessing ? 'text-primary font-serif font-bold' : 'text-white/60'}`}>
+                  {isProcessing ? '正在透视分析餐食与营养…' : '对准食物后拍摄'}
+                </span>
               </div>
             </div>
           </div>

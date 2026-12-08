@@ -294,10 +294,10 @@ class SmartInsightEvaluator:
                     key=f"{context.target_date}:missing:{state.meal_type.value.lower()}",
                     category=InsightCategory.MISSING_MEAL,
                     severity=InsightSeverity.ADVICE,
-                    title=f"Log {_meal_label(state.meal_type)} before {state.ends_at.strftime('%H:%M')}",
+                    title=f"记得在 {state.ends_at.strftime('%H:%M')} 前记录{_meal_label(state.meal_type)}",
                     message=(
-                        f"The {_meal_label(state.meal_type)} window is open until "
-                        f"{state.ends_at.strftime('%H:%M')}. Add it now so today's coaching stays accurate."
+                        f"当前正处于{_meal_label(state.meal_type)}时段（截止 "
+                        f"{state.ends_at.strftime('%H:%M')}），及时记录有助于更准确地评估今日营养摄入。"
                     ),
                     target_date=context.target_date,
                     meal_type=state.meal_type,
@@ -331,11 +331,11 @@ class SmartInsightEvaluator:
                             key=f"{context.target_date}:calories:snack_high",
                             category=InsightCategory.CALORIES,
                             severity=InsightSeverity.ADVICE,
-                            title="Keep snacks lighter for the rest of today",
+                            title="今日剩余时段建议减少加餐热量",
                             message=(
-                                f"This snack logged {_format_number(calories)} kcal, above your "
-                                f"{_format_number(threshold)} kcal snack threshold. Next step: skip one extra add-on "
-                                "or choose a lighter option later today."
+                                f"本次加餐热量为 {_format_number(calories)} 千卡，已超过 "
+                                f"{_format_number(threshold)} 千卡的加餐参考上限。建议后续减少额外零食，"
+                                "或改选更清淡的低热量食物。"
                             ),
                             target_date=context.target_date,
                             meal_type=meal_type,
@@ -357,11 +357,11 @@ class SmartInsightEvaluator:
                         key=f"{context.target_date}:calories:{meal_type.value.lower()}_high",
                         category=InsightCategory.CALORIES,
                         severity=InsightSeverity.WARNING,
-                        title=f"Scale back this {_meal_label(meal_type)}",
+                        title=f"本顿{_meal_label(meal_type)}热量偏高，建议适当减量",
                         message=(
-                            f"This {_meal_label(meal_type)} logged {_format_number(calories)} kcal, above your "
-                            f"{_format_number(lower)}-{_format_number(upper)} kcal target band. Next step: trim one "
-                            "calorie-dense item or portion next time."
+                            f"本顿{_meal_label(meal_type)}已摄入 {_format_number(calories)} 千卡，高于建议区间"
+                            f"（{_format_number(lower)}–{_format_number(upper)} 千卡）。建议下次减少一道高热量菜品"
+                            "或适当缩小份量。"
                         ),
                         target_date=context.target_date,
                         meal_type=meal_type,
@@ -380,11 +380,11 @@ class SmartInsightEvaluator:
                         key=f"{context.target_date}:calories:{meal_type.value.lower()}_low",
                         category=InsightCategory.CALORIES,
                         severity=InsightSeverity.ADVICE,
-                        title=f"Round out this {_meal_label(meal_type)} a bit more",
+                        title=f"本顿{_meal_label(meal_type)}热量偏少，可适当补充",
                         message=(
-                            f"This {_meal_label(meal_type)} logged {_format_number(calories)} kcal, below your "
-                            f"{_format_number(lower)}-{_format_number(upper)} kcal target band. Next step: add a "
-                            "balanced side like protein, fruit, or a staple portion."
+                            f"本顿{_meal_label(meal_type)}已摄入 {_format_number(calories)} 千卡，低于建议区间"
+                            f"（{_format_number(lower)}–{_format_number(upper)} 千卡）。建议搭配一份优质蛋白、"
+                            "水果或适量主食，营养更均衡。"
                         ),
                         target_date=context.target_date,
                         meal_type=meal_type,
@@ -413,11 +413,11 @@ class SmartInsightEvaluator:
                 key=f"{context.target_date}:sodium:daily_excess",
                 category=InsightCategory.SODIUM,
                 severity=InsightSeverity.WARNING,
-                title="Lower sodium for the rest of today",
+                title="今日钠摄入已超上限，后续饮食请清淡",
                 message=(
-                    f"You've logged {_format_number(total)} mg sodium, above your "
-                    f"{_format_number(limit)} mg daily limit. Next step: skip extra sauces and choose lower-sodium "
-                    "foods for later meals."
+                    f"今日累计摄入钠 {_format_number(total)} 毫克，已超过 "
+                    f"{_format_number(limit)} 毫克的每日上限。建议后续餐次少用酱料和腌制食品，"
+                    "优先选择清淡低钠菜品。"
                 ),
                 target_date=context.target_date,
                 meal_ids=_meal_ids(meals),
@@ -442,11 +442,11 @@ class SmartInsightEvaluator:
                 key=f"{context.target_date}:purine:gout_excess",
                 category=InsightCategory.PURINE,
                 severity=InsightSeverity.WARNING,
-                title="Keep the rest of today lower purine",
+                title="今日嘌呤摄入偏高，后续请严控高嘌呤食物",
                 message=(
-                    f"You've logged {_format_number(total)} mg purine, above your gout-focused "
-                    f"{_format_number(limit)} mg limit. Next step: avoid more high-purine choices like beer or organ "
-                    "meats in later meals."
+                    f"今日累计摄入嘌呤 {_format_number(total)} 毫克，已超过痛风管理建议上限"
+                    f"（{_format_number(limit)} 毫克）。建议后续避免啤酒、动物内脏和浓肉汤等高嘌呤食物，"
+                    "并注意多饮水。"
                 ),
                 target_date=context.target_date,
                 meal_ids=_meal_ids(meals),
@@ -520,10 +520,10 @@ class SmartInsightEvaluator:
                     key=f"{context.target_date}:fiber:{meal_type.value.lower()}_low",
                     category=InsightCategory.FIBER,
                     severity=InsightSeverity.ADVICE,
-                    title=f"Add more fiber to {_meal_label(meal_type)}",
+                    title=f"本顿{_meal_label(meal_type)}膳食纤维偏少，建议多加蔬果",
                     message=(
-                        f"This {_meal_label(meal_type)} logged {_format_number(fiber)} g fiber. Next step: add "
-                        "vegetables, beans, fruit, or whole grains to bring it up."
+                        f"本顿{_meal_label(meal_type)}仅摄入 {_format_number(fiber)} 克膳食纤维。"
+                        "建议增加绿叶蔬菜、豆类、水果或全谷物主食以提升纤维摄入。"
                     ),
                     target_date=context.target_date,
                     meal_type=meal_type,
@@ -597,8 +597,8 @@ class SmartInsightEvaluator:
                 key=f"{context.target_date}:positive:daily_no_warning",
                 category=InsightCategory.POSITIVE_FEEDBACK,
                 severity=InsightSeverity.POSITIVE,
-                title="Keep this meal pattern going",
-                message="Today's logged meals stayed within current rules. Repeat similar portions and meal choices next time.",
+                title="今日饮食结构良好，继续保持",
+                message="今日已记录的餐食均在建议范围与规则内，营养控制较稳健。后续可继续沿用相似的份量与食物搭配。",
                 target_date=context.target_date,
                 meal_ids=_meal_ids(meals),
                 signals={"meal_count": len(meals)},
@@ -979,7 +979,12 @@ def _meal_ids(meals: Iterable[MealInsightInput]) -> list[str]:
 
 
 def _meal_label(meal_type: MealType) -> str:
-    return meal_type.value.lower()
+    return {
+        MealType.BREAKFAST: "早餐",
+        MealType.LUNCH: "午餐",
+        MealType.DINNER: "晚餐",
+        MealType.SNACK: "加餐",
+    }.get(meal_type, "餐食")
 
 
 def _format_number(value: float) -> str:
@@ -992,32 +997,33 @@ def _format_number(value: float) -> str:
 def _macro_title(meal_type: MealType, imbalance: str) -> str:
     meal_label = _meal_label(meal_type)
     if imbalance == "carb_heavy":
-        return f"Add more protein to this {meal_label}"
+        return f"本顿{meal_label}碳水偏高，建议增加蛋白质"
     if imbalance == "fat_heavy":
-        return f"Lighten the fattier parts of this {meal_label}"
-    return f"Add a stronger protein source to this {meal_label}"
+        return f"本顿{meal_label}脂肪偏高，建议吃得更清淡"
+    return f"本顿{meal_label}蛋白质偏少，建议补充"
 
 
 def _macro_message(meal_type: MealType, imbalance: str) -> str:
     meal_label = _meal_label(meal_type)
     if imbalance == "carb_heavy":
         return (
-            f"This {meal_label} skews carb heavy. Next step: pair the starch-heavy items with lean protein or extra "
-            "vegetables."
+            f"本顿{meal_label}碳水化合物占比偏高。建议将部分精制主食替换为瘦肉、蛋奶、"
+            "豆制品或额外增加蔬菜搭配。"
         )
     if imbalance == "fat_heavy":
         return (
-            f"This {meal_label} skews fat heavy. Next step: swap one fried, oily, or creamy item for a leaner choice."
+            f"本顿{meal_label}脂肪占比偏高。建议将油炸、重油或奶油类菜品替换为清蒸、"
+            "水煮或低脂食材。"
         )
     return (
-        f"This {meal_label} is light on protein. Next step: add eggs, tofu, dairy, fish, or another protein source."
+        f"本顿{meal_label}蛋白质占比偏低。建议补充鸡蛋、豆腐、牛奶、鱼虾或瘦肉等优质蛋白来源。"
     )
 
 
 def _condition_caution_title(meal_type: MealType, severity: InsightSeverity) -> str:
     if severity == InsightSeverity.CRITICAL:
-        return f"Remove flagged items from this {_meal_label(meal_type)}"
-    return f"Adjust this {_meal_label(meal_type)} for condition safety"
+        return f"本顿{_meal_label(meal_type)}含需规避食物，请尽快调整"
+    return f"结合健康档案，建议调整本顿{_meal_label(meal_type)}"
 
 
 def _condition_caution_message(
@@ -1027,10 +1033,10 @@ def _condition_caution_message(
     hard_blocks: Sequence[str],
 ) -> str:
     meal_label = _meal_label(meal_type)
-    food_text = f"Check {', '.join(foods[:2])}" if foods else f"Check this {meal_label}"
-    action = "avoid the flagged items and choose a safer swap" if hard_blocks else "limit or swap the flagged items"
-    note_text = f" {notes[0]}" if notes else ""
-    return f"{food_text} before repeating this {meal_label}. Next step: {action}.{note_text}"
+    food_text = f"请关注本顿{meal_label}中的「{'、'.join(foods[:2])}」" if foods else f"请留意本顿{meal_label}的食物搭配"
+    action = "建议避开标记食物并更换更安全的替代食材" if hard_blocks else "建议控制份量或替换为更适宜的食材"
+    note_text = f"参考说明：{notes[0]}" if notes else ""
+    return f"{food_text}，{action}。{note_text}"
 
 
 def _candidate_priority(candidate: InsightCandidate) -> tuple[int, int, int, str]:

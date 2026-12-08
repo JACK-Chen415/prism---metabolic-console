@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, UserProfile } from '../../types';
 import { TokenManager } from '../../services/api';
 import { APP_BUILD, APP_DISPLAY_NAME, APP_VERSION } from '../../constants/app';
 import { CacheCleanupService } from '../../services/offline';
+import { gsap, useGSAP } from '../../utils/gsap';
 
 interface SettingsViewProps {
     onViewChange: (view: View) => void;
@@ -29,26 +30,80 @@ type CacheStats = {
     estimatedSizeKB: number;
 };
 
+type BodyParamsDraft = {
+    height: string;
+    weight: string;
+    age: string;
+};
+
+const toBodyParamsDraft = (profile: UserProfile): BodyParamsDraft => ({
+    height: profile.height > 0 ? String(profile.height) : '',
+    weight: profile.weight > 0 ? String(profile.weight) : '',
+    age: profile.age > 0 ? String(profile.age) : '',
+});
+
+const sanitizeNumericInput = (raw: string, allowDecimal: boolean): string => {
+    const cleaned = allowDecimal
+        ? raw.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1')
+        : raw.replace(/\D/g, '');
+    return cleaned.replace(/^0+(?=\d)/, '');
+};
+
+const parsePositiveNumber = (raw: string): number | null => {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    const value = Number(trimmed);
+    return Number.isFinite(value) && value > 0 ? value : null;
+};
+
 interface ModalProps {
     title: string;
     onClose: () => void;
     children: React.ReactNode;
 }
 
-const Modal: React.FC<ModalProps> = ({ title, onClose, children }) => (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-        <div className="bg-[#131b1d] border border-white/10 w-full max-w-xs rounded-2xl p-5 shadow-2xl relative">
-            <h3 className="text-white font-serif text-lg font-bold mb-4 text-center tracking-wide">{title}</h3>
-            {children}
-            <button
-                onClick={onClose}
-                className="absolute top-3 right-3 text-white/40 hover:text-white"
-            >
-                <span className="material-symbols-outlined">close</span>
-            </button>
+const Modal: React.FC<ModalProps> = ({ title, onClose, children }) => {
+    const overlayRef = useRef<HTMLDivElement>(null);
+    const panelRef = useRef<HTMLDivElement>(null);
+
+    useGSAP(
+        () => {
+            const mm = gsap.matchMedia();
+            mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, (context) => {
+                if (context.conditions?.reduceMotion) return;
+                const tl = gsap.timeline();
+                if (overlayRef.current) {
+                    tl.fromTo(overlayRef.current, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'power1.out' }, 0);
+                }
+                if (panelRef.current) {
+                    tl.fromTo(
+                        panelRef.current,
+                        { y: 20, scale: 0.96, opacity: 0 },
+                        { y: 0, scale: 1, opacity: 1, duration: 0.32, ease: 'back.out(1.3)', clearProps: 'transform,opacity' },
+                        0.02
+                    );
+                }
+            });
+            return () => mm.revert();
+        },
+        { scope: overlayRef }
+    );
+
+    return (
+        <div ref={overlayRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+            <div ref={panelRef} className="bg-[#131b1d] border border-white/10 w-full max-w-xs rounded-2xl p-5 shadow-2xl relative">
+                <h3 className="text-white font-serif text-lg font-bold mb-4 text-center tracking-wide">{title}</h3>
+                {children}
+                <button
+                    onClick={onClose}
+                    className="absolute top-3 right-3 text-white/40 hover:text-white"
+                >
+                    <span className="material-symbols-outlined">close</span>
+                </button>
+            </div>
         </div>
-    </div>
-);
+    );
+};
 
 const DisabledBadge = ({ label = '未开放' }: { label?: string }) => (
     <span className="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded text-white/40 font-serif font-bold tracking-wide">
@@ -58,6 +113,7 @@ const DisabledBadge = ({ label = '未开放' }: { label?: string }) => (
 
 const SettingsView: React.FC<SettingsViewProps> = ({ onViewChange, userProfile, currentUserId, onUpdateProfile, onLogout }) => {
     const [editProfile, setEditProfile] = useState<UserProfile>(userProfile);
+    const [bodyParamsDraft, setBodyParamsDraft] = useState<BodyParamsDraft>(() => toBodyParamsDraft(userProfile));
     const [activeModal, setActiveModal] = useState<ModalType>(null);
     const [isCleaning, setIsCleaning] = useState(false);
     const [isSavingProfile, setIsSavingProfile] = useState(false);
@@ -81,6 +137,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onViewChange, userProfile, 
 
     useEffect(() => {
         setEditProfile(userProfile);
+        setBodyParamsDraft(toBodyParamsDraft(userProfile));
     }, [userProfile]);
 
     useEffect(() => {
@@ -89,6 +146,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onViewChange, userProfile, 
 
     const openBodyParamsModal = () => {
         setEditProfile(userProfile);
+        setBodyParamsDraft(toBodyParamsDraft(userProfile));
         setProfileError(null);
         setActiveModal('BODY_PARAMS');
     };
@@ -97,6 +155,47 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onViewChange, userProfile, 
         setEditProfile(userProfile);
         setProfileError(null);
         setActiveModal('GENDER_SELECT');
+    };
+
+    const parsedHeight = parsePositiveNumber(bodyParamsDraft.height);
+    const parsedWeight = parsePositiveNumber(bodyParamsDraft.weight);
+    const parsedAge = parsePositiveNumber(bodyParamsDraft.age);
+    const isBodyParamsComplete = parsedHeight !== null && parsedWeight !== null && parsedAge !== null;
+
+    const saveBodyParams = async () => {
+        if (parsedHeight === null || parsedWeight === null || parsedAge === null) {
+            setProfileError('请完整填写身高、体重和年龄。');
+            return;
+        }
+        if (parsedHeight < 50 || parsedHeight > 300) {
+            setProfileError('身高需在 50 至 300 cm 之间。');
+            return;
+        }
+        if (parsedWeight < 10 || parsedWeight > 500) {
+            setProfileError('体重需在 10 至 500 kg 之间。');
+            return;
+        }
+        const ageInt = Math.round(parsedAge);
+        if (!Number.isInteger(parsedAge) || ageInt < 1 || ageInt > 150) {
+            setProfileError('年龄需为 1 至 150 岁之间的整数。');
+            return;
+        }
+        setIsSavingProfile(true);
+        setProfileError(null);
+        try {
+            await onUpdateProfile({
+                ...editProfile,
+                height: parsedHeight,
+                weight: parsedWeight,
+                age: ageInt,
+            });
+            setActiveModal(null);
+        } catch (error) {
+            console.error('保存个人资料失败:', error);
+            setProfileError(error instanceof Error ? error.message : '保存个人资料失败，请稍后再试。');
+        } finally {
+            setIsSavingProfile(false);
+        }
     };
 
     const saveProfileChanges = async () => {
@@ -177,19 +276,37 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onViewChange, userProfile, 
                                 <div>
                                     <label className="text-xs text-slate-400 mb-1 block font-serif font-bold tracking-wide">身高 (cm)</label>
                                     <input
-                                        type="number"
-                                        value={editProfile.height}
-                                        onChange={(e) => setEditProfile({ ...editProfile, height: Number(e.target.value) })}
-                                        className="w-full bg-black/20 border border-white/10 rounded-lg p-3 text-white focus:border-primary/50 outline-none font-serif tracking-wide"
+                                        type="text"
+                                        inputMode="decimal"
+                                        aria-label="身高 (cm)"
+                                        placeholder="175"
+                                        value={bodyParamsDraft.height}
+                                        onChange={(e) => {
+                                            setProfileError(null);
+                                            setBodyParamsDraft({
+                                                ...bodyParamsDraft,
+                                                height: sanitizeNumericInput(e.target.value, true),
+                                            });
+                                        }}
+                                        className="w-full bg-black/20 border border-white/10 rounded-lg p-3 text-white placeholder:text-white/25 focus:border-primary/50 outline-none font-serif tracking-wide"
                                     />
                                 </div>
                                 <div>
                                     <label className="text-xs text-slate-400 mb-1 block font-serif font-bold tracking-wide">体重 (kg)</label>
                                     <input
-                                        type="number"
-                                        value={editProfile.weight}
-                                        onChange={(e) => setEditProfile({ ...editProfile, weight: Number(e.target.value) })}
-                                        className="w-full bg-black/20 border border-white/10 rounded-lg p-3 text-white focus:border-primary/50 outline-none font-serif tracking-wide"
+                                        type="text"
+                                        inputMode="decimal"
+                                        aria-label="体重 (kg)"
+                                        placeholder="65"
+                                        value={bodyParamsDraft.weight}
+                                        onChange={(e) => {
+                                            setProfileError(null);
+                                            setBodyParamsDraft({
+                                                ...bodyParamsDraft,
+                                                weight: sanitizeNumericInput(e.target.value, true),
+                                            });
+                                        }}
+                                        className="w-full bg-black/20 border border-white/10 rounded-lg p-3 text-white placeholder:text-white/25 focus:border-primary/50 outline-none font-serif tracking-wide"
                                     />
                                 </div>
                             </div>
@@ -197,12 +314,27 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onViewChange, userProfile, 
                             <div>
                                 <label className="text-xs text-slate-400 mb-1 block font-serif font-bold tracking-wide">年龄 (岁)</label>
                                 <input
-                                    type="number"
-                                    value={editProfile.age}
-                                    onChange={(e) => setEditProfile({ ...editProfile, age: Number(e.target.value) })}
-                                    className="w-full bg-black/20 border border-white/10 rounded-lg p-3 text-white focus:border-primary/50 outline-none font-serif tracking-wide"
+                                    type="text"
+                                    inputMode="numeric"
+                                    aria-label="年龄 (岁)"
+                                    placeholder="25"
+                                    value={bodyParamsDraft.age}
+                                    onChange={(e) => {
+                                        setProfileError(null);
+                                        setBodyParamsDraft({
+                                            ...bodyParamsDraft,
+                                            age: sanitizeNumericInput(e.target.value, false),
+                                        });
+                                    }}
+                                    className="w-full bg-black/20 border border-white/10 rounded-lg p-3 text-white placeholder:text-white/25 focus:border-primary/50 outline-none font-serif tracking-wide"
                                 />
                             </div>
+
+                            {!isBodyParamsComplete && !profileError && (
+                                <p className="text-xs text-amber-300/80 font-serif tracking-wide">
+                                    请完整填写身高、体重和年龄（均需大于 0）。
+                                </p>
+                            )}
 
                             {profileError && (
                                 <p className="text-xs text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg p-2 font-serif tracking-wide">
@@ -211,9 +343,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onViewChange, userProfile, 
                             )}
 
                             <button
-                                onClick={saveProfileChanges}
-                                disabled={isSavingProfile}
-                                className="w-full bg-primary/20 text-primary py-3 rounded-xl font-bold mt-2 border border-primary/20 hover:bg-primary/30 transition-colors font-serif tracking-wide disabled:opacity-50"
+                                onClick={saveBodyParams}
+                                disabled={isSavingProfile || !isBodyParamsComplete}
+                                className="w-full bg-primary/20 text-primary py-3 rounded-xl font-bold mt-2 border border-primary/20 hover:bg-primary/30 transition-colors font-serif tracking-wide disabled:opacity-45 disabled:cursor-not-allowed"
                             >
                                 {isSavingProfile ? '保存中...' : '保存'}
                             </button>
@@ -402,26 +534,6 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onViewChange, userProfile, 
                             label="健康档案管理"
                             value="慢病 / 过敏"
                             onClick={() => onViewChange(View.MEDICAL_ARCHIVES)}
-                        />
-                    </div>
-                </div>
-
-                <div>
-                    <SectionTitle title="AI 助手配置" />
-                    <div className="bg-[#131b1d]/80 backdrop-blur-sm border border-mineral/20 rounded-xl px-4 overflow-hidden">
-                        <ListItem
-                            icon="psychology"
-                            label="全局助手偏好"
-                            value="请在 AI 页面临时切换"
-                            action={<DisabledBadge />}
-                            disabled
-                        />
-                        <ListItem
-                            icon="tune"
-                            label="干预强度"
-                            value="待后端规则接入"
-                            action={<DisabledBadge />}
-                            disabled
                         />
                     </div>
                 </div>

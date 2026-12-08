@@ -4,7 +4,13 @@
  */
 
 import { AUTH_STORAGE_KEYS } from '../constants/storage';
-import { ChatStreamEvent, IntakeCandidate, IntakeDraftSession } from '../types';
+import {
+    AgentPendingActionItem,
+    ChatStreamEvent,
+    IntakeCandidate,
+    IntakeDraftSession,
+    UserMemoryItem,
+} from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
 
@@ -149,7 +155,8 @@ class ApiClient {
         endpoint: string,
         data: unknown,
         onEvent: (event: ChatStreamEvent) => void,
-        requiresAuth: boolean = true
+        requiresAuth: boolean = true,
+        signal?: AbortSignal
     ): Promise<void> {
         const url = `${this.baseUrl}${endpoint}`;
         const fetchStream = async () => {
@@ -157,7 +164,8 @@ class ApiClient {
             return fetch(url, {
                 method: 'POST',
                 headers,
-                body: JSON.stringify(data)
+                body: JSON.stringify(data),
+                signal
             });
         };
 
@@ -445,8 +453,18 @@ export const ChatAPI = {
         sessionId: number,
         content: string,
         attachments: Record<string, unknown> | undefined,
-        onEvent: (event: ChatStreamEvent) => void
-    ) => apiClient.streamSse(`/chat/sessions/${sessionId}/messages/stream`, { content, attachments }, onEvent),
+        onEvent: (event: ChatStreamEvent) => void,
+        signal?: AbortSignal
+    ) => apiClient.streamSse(`/chat/sessions/${sessionId}/messages/stream`, { content, attachments }, onEvent, true, signal),
+
+    runTool: (
+        sessionId: number,
+        toolId: string,
+        params: Record<string, unknown> = {}
+    ) => apiClient.post<{
+        user_message: { id: number; role: string; content: string; attachments?: Record<string, unknown>; created_at: string };
+        assistant_message: { id: number; role: string; content: string; attachments?: Record<string, unknown>; created_at: string };
+    }>(`/chat/sessions/${sessionId}/tool`, { tool_id: toolId, params }),
 
     deleteSession: (sessionId: number) =>
         apiClient.delete(`/chat/sessions/${sessionId}`),
@@ -618,6 +636,33 @@ export const InsightsAPI = {
     refresh: () => apiClient.post('/insights/refresh'),
 
     getToday: () => apiClient.get('/insights/today')
+};
+
+export const AgentAPI = {
+    confirmAction: (actionId: string) =>
+        apiClient.post<{
+            action_id: string;
+            status: AgentPendingActionItem['status'];
+            tool_name: string;
+            title: string;
+            result: Record<string, unknown>;
+        }>(`/agent/actions/${actionId}/confirm`),
+
+    rejectAction: (actionId: string) =>
+        apiClient.post<{
+            action_id: string;
+            status: AgentPendingActionItem['status'];
+            tool_name: string;
+            title: string;
+            result: Record<string, unknown>;
+        }>(`/agent/actions/${actionId}/reject`),
+
+    listMemories: () => apiClient.get<UserMemoryItem[]>('/agent/memories'),
+
+    deleteMemory: (memoryId: number) =>
+        apiClient.delete<{ success: boolean; id: number }>(`/agent/memories/${memoryId}`),
+
+    listTraces: (limit = 20) => apiClient.get<Array<Record<string, unknown>>>(`/agent/traces?limit=${limit}`)
 };
 
 export default apiClient;

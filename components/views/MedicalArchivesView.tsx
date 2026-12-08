@@ -367,7 +367,7 @@ const MedicalArchivesView: React.FC<MedicalArchivesViewProps> = ({
                       </div>
 
                       <p className="text-[10px] text-slate-500 font-serif mt-3 text-center opacity-60">
-                        — 豆包大模型 · 第一性原理推演 —
+                        — 健康档案分析 —
                       </p>
                     </div>
                   )}

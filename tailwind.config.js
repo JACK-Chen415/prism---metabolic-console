@@ -14,7 +14,7 @@ export default {
       },
       fontFamily: {
         "display": ["Manrope", "sans-serif"],
-        "serif": ["'Noto Serif SC'", "serif"],
+        "serif": ["'Noto Serif SC'", "'Songti SC'", "'STSong'", "serif"],
       },
       backgroundImage: {
         'shanshui-gradient': 'linear-gradient(to bottom, #080c0d 0%, #0d1416 100%)',

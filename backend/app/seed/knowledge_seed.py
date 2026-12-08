@@ -26,8 +26,9 @@ from app.models.knowledge import (
 ROOT = Path(__file__).resolve().parents[1] / "seed_data" / "knowledge"
 ALLOWED_SOURCE_TIERS = {"TIER_1", "TIER_2"}
 CATEGORY_NAMES = {
-    "BEVERAGE": "饮品", "DAIRY": "乳制品", "FRUIT": "水果", "MEAT": "肉类",
-    "SEAFOOD": "水产", "SNACK": "零食", "SOY": "豆制品", "STAPLE": "主食", "VEG": "蔬菜",
+    "BEVERAGE": "饮品", "DAIRY": "乳制品", "EGG": "蛋类", "FRUIT": "水果",
+    "FUNGI": "菌藻类", "MEAT": "肉类", "NUT": "坚果种子", "SEAFOOD": "水产",
+    "SNACK": "零食", "SOY": "豆制品", "STAPLE": "主食", "VEG": "蔬菜",
 }
 
 

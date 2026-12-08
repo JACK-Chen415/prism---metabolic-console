@@ -134,8 +134,61 @@ export type KnowledgeFallbackStatus =
   | 'LOCAL_BLOCKED_NO_CLOUD'
   | 'NO_LOCAL_MATCH_ALLOW_CLOUD';
 
+export interface AgentStepItem {
+  step_index?: number;
+  tool: string;
+  label: string;
+  access_level?: 'READ' | 'WRITE_CONFIRM';
+  arguments?: Record<string, unknown>;
+  status?: 'running' | 'done' | 'failed';
+  latency_ms?: number;
+  summary?: string;
+  detail?: string;
+}
+
+export interface AgentPendingActionItem {
+  action_id: string;
+  tool_name: string;
+  title: string;
+  summary: string;
+  payload: Record<string, unknown>;
+  status: 'PENDING' | 'CONFIRMED' | 'REJECTED' | 'EXPIRED';
+  result?: Record<string, unknown> | null;
+}
+
+export interface AgentUsageStats {
+  prompt_tokens: number;
+  completion_tokens: number;
+  total_tokens: number;
+  context_budget_tokens: number;
+  context_usage_pct: number;
+  tokens_per_sec?: number | null;
+  has_rolling_summary?: boolean;
+}
+
+export interface UserMemoryItem {
+  id: number;
+  category: string;
+  category_label: string;
+  memory_key: string;
+  content: string;
+  confidence: number;
+  updated_at?: string | null;
+}
+
 export interface ChatStreamEvent {
-  event: 'meta' | 'status' | 'delta' | 'done' | 'error' | string;
+  event:
+    | 'meta'
+    | 'status'
+    | 'tool_start'
+    | 'tool_result'
+    | 'artifact_chart'
+    | 'action_request'
+    | 'delta'
+    | 'usage'
+    | 'done'
+    | 'error'
+    | string;
   data: {
     request_id?: string;
     session_id?: number;
@@ -148,6 +201,23 @@ export interface ChatStreamEvent {
     attachments?: Record<string, unknown>;
     origin?: KnowledgeOrigin;
     fallback_status?: KnowledgeFallbackStatus;
+    step_index?: number;
+    tool?: string;
+    label?: string;
+    access_level?: 'READ' | 'WRITE_CONFIRM';
+    arguments?: Record<string, unknown>;
+    status?: 'running' | 'done' | 'failed';
+    latency_ms?: number;
+    summary?: string;
+    chart?: Record<string, unknown>;
+    pending_action?: AgentPendingActionItem;
+    prompt_tokens?: number;
+    completion_tokens?: number;
+    total_tokens?: number;
+    context_budget_tokens?: number;
+    context_usage_pct?: number;
+    tokens_per_sec?: number | null;
+    has_rolling_summary?: boolean;
   };
 }
 

@@ -118,6 +118,18 @@ class QuickLogRequest(BaseModel):
     food_item: QuickLogFoodItem
 
 
+class ChatToolRequest(BaseModel):
+    """内置可视化工具调用请求"""
+    tool_id: str = Field(..., max_length=64, description="工具标识")
+    params: Dict[str, Any] = Field(default_factory=dict, description="工具参数")
+
+
+class ChatToolResponse(BaseModel):
+    """内置可视化工具调用响应"""
+    user_message: ChatMessageResponse
+    assistant_message: ChatMessageResponse
+
+
 class AIStreamChunk(BaseModel):
     """AI流式响应块"""
     content: str

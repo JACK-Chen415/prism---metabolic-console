@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import FoodCatalog from '../catalog/FoodCatalog';
 import { MealsAPI } from '../../services/api';
 import { getLocalDateString } from '../../services/date';
 import { View, Meal, DailyTargets, AppMessage } from '../../types';
+import { gsap, useGSAP } from '../../utils/gsap';
 
 interface HomeViewProps {
   signedIn: boolean;
@@ -13,6 +14,17 @@ interface HomeViewProps {
   latestMessage?: AppMessage;
   appMessages: AppMessage[];
 }
+
+const getRingPercent = (current: number, target: number) =>
+  target > 0 ? Math.min(Math.max((current / target) * 100, 0), 100) : 0;
+
+const formatSodiumRemaining = (val: number) => {
+  const text = val > 1000 ? `${(val / 1000).toFixed(1)}g` : `${Math.round(val)}mg`;
+  let sizeClass = 'text-3xl';
+  if (text.length >= 6) sizeClass = 'text-lg';
+  else if (text.length >= 5) sizeClass = 'text-2xl';
+  return { text, sizeClass };
+};
 
 const HomeView: React.FC<HomeViewProps> = ({ signedIn, admin, onViewChange, meals, dailyTargets, latestMessage, appMessages }) => {
   const today = getLocalDateString();
@@ -50,14 +62,219 @@ const HomeView: React.FC<HomeViewProps> = ({ signedIn, admin, onViewChange, meal
     purine: dailyTargets.purine - totalConsumed.purine
   };
 
-  // Helper for progress percentage (for the ring visual)
-  const getProgressStyle = (current: number, target: number, colorStart: string, colorEnd: string) => {
-    const percentage = target > 0 ? Math.min(Math.max((current / target) * 100, 0), 100) : 0;
-    return `conic-gradient(${colorStart} ${percentage}%, ${colorEnd} 0)`;
-  };
+  const calPct = getRingPercent(totalConsumed.calories, calorieTarget);
+  const sodPct = getRingPercent(totalConsumed.sodium, dailyTargets.sodium);
+  const purPct = getRingPercent(totalConsumed.purine, dailyTargets.purine);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const calArcRef = useRef<SVGCircleElement>(null);
+  const sodArcRef = useRef<SVGCircleElement>(null);
+  const purArcRef = useRef<SVGCircleElement>(null);
+  const calRingBoxRef = useRef<HTMLDivElement>(null);
+  const sodRingBoxRef = useRef<HTMLDivElement>(null);
+  const purRingBoxRef = useRef<HTMLDivElement>(null);
+
+  const calRemNumRef = useRef<HTMLParagraphElement>(null);
+  const sodRemNumRef = useRef<HTMLSpanElement>(null);
+  const purRemNumRef = useRef<HTMLParagraphElement>(null);
+  const calConsumedRef = useRef<HTMLSpanElement>(null);
+  const sodConsumedRef = useRef<HTMLSpanElement>(null);
+  const purConsumedRef = useRef<HTMLSpanElement>(null);
+
+  const prevMetricsRef = useRef({
+    initialized: false,
+    calPct: 0,
+    sodPct: 0,
+    purPct: 0,
+    calRem: 0,
+    sodRem: 0,
+    purRem: 0,
+    calConsumed: 0,
+    sodConsumed: 0,
+    purConsumed: 0,
+  });
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, (context) => {
+        const reduceMotion = Boolean(context.conditions?.reduceMotion);
+        const prev = prevMetricsRef.current;
+
+        const animateArc = (arc: SVGCircleElement | null, fromPct: number, toPct: number, position: number, tl: gsap.core.Timeline) => {
+          if (!arc) return;
+          if (fromPct <= 0 && toPct <= 0) {
+            gsap.set(arc, { opacity: 0, strokeDasharray: '0 9999' });
+            return;
+          }
+          if (Math.abs(fromPct - toPct) < 0.01) {
+            gsap.set(arc, { opacity: 1, drawSVG: `0% ${toPct}%` });
+            return;
+          }
+          gsap.set(arc, { opacity: 1 });
+          tl.fromTo(
+            arc,
+            { drawSVG: `0% ${fromPct}%` },
+            {
+              drawSVG: `0% ${toPct}%`,
+              onComplete: () => {
+                if (toPct <= 0) {
+                  gsap.set(arc, { opacity: 0, strokeDasharray: '0 9999' });
+                }
+              },
+            },
+            position
+          );
+        };
+
+        const applyStatic = () => {
+          if (calArcRef.current) {
+            if (calPct <= 0) gsap.set(calArcRef.current, { opacity: 0, strokeDasharray: '0 9999' });
+            else gsap.set(calArcRef.current, { opacity: 1, drawSVG: `0% ${calPct}%` });
+          }
+          if (sodArcRef.current) {
+            if (sodPct <= 0) gsap.set(sodArcRef.current, { opacity: 0, strokeDasharray: '0 9999' });
+            else gsap.set(sodArcRef.current, { opacity: 1, drawSVG: `0% ${sodPct}%` });
+          }
+          if (purArcRef.current) {
+            if (purPct <= 0) gsap.set(purArcRef.current, { opacity: 0, strokeDasharray: '0 9999' });
+            else gsap.set(purArcRef.current, { opacity: 1, drawSVG: `0% ${purPct}%` });
+          }
+          if (calRemNumRef.current) calRemNumRef.current.textContent = String(Math.round(remaining.calories));
+          if (sodRemNumRef.current) {
+            const sodFmt = formatSodiumRemaining(remaining.sodium);
+            sodRemNumRef.current.textContent = sodFmt.text;
+          }
+          if (purRemNumRef.current) {
+            purRemNumRef.current.textContent = remaining.purine > 0 ? String(Math.round(remaining.purine)) : '超标';
+          }
+          if (calConsumedRef.current) calConsumedRef.current.textContent = String(Math.round(totalConsumed.calories));
+          if (sodConsumedRef.current) sodConsumedRef.current.textContent = String(Math.round(totalConsumed.sodium));
+          if (purConsumedRef.current) purConsumedRef.current.textContent = String(Math.round(totalConsumed.purine));
+        };
+
+        if (reduceMotion) {
+          applyStatic();
+        } else {
+          const tl = gsap.timeline({ defaults: { duration: 0.85, ease: 'power3.out' } });
+
+          animateArc(calArcRef.current, prev.calPct, calPct, 0, tl);
+          animateArc(sodArcRef.current, prev.sodPct, sodPct, 0.08, tl);
+          animateArc(purArcRef.current, prev.purPct, purPct, 0.16, tl);
+
+          const counter = {
+            calRem: prev.calRem,
+            sodRem: prev.sodRem,
+            purRem: prev.purRem,
+            calConsumed: prev.calConsumed,
+            sodConsumed: prev.sodConsumed,
+            purConsumed: prev.purConsumed,
+          };
+
+          tl.to(
+            counter,
+            {
+              calRem: remaining.calories,
+              sodRem: remaining.sodium,
+              purRem: remaining.purine,
+              calConsumed: totalConsumed.calories,
+              sodConsumed: totalConsumed.sodium,
+              purConsumed: totalConsumed.purine,
+              duration: 0.85,
+              ease: 'power2.out',
+              onUpdate: () => {
+                if (calRemNumRef.current) {
+                  calRemNumRef.current.textContent = String(Math.round(counter.calRem));
+                }
+                if (sodRemNumRef.current) {
+                  sodRemNumRef.current.textContent = formatSodiumRemaining(counter.sodRem).text;
+                }
+                if (purRemNumRef.current) {
+                  purRemNumRef.current.textContent =
+                    remaining.purine > 0 ? String(Math.round(counter.purRem)) : counter.purRem > 0 ? String(Math.round(counter.purRem)) : '超标';
+                }
+                if (calConsumedRef.current) calConsumedRef.current.textContent = String(Math.round(counter.calConsumed));
+                if (sodConsumedRef.current) sodConsumedRef.current.textContent = String(Math.round(counter.sodConsumed));
+                if (purConsumedRef.current) purConsumedRef.current.textContent = String(Math.round(counter.purConsumed));
+              },
+              onComplete: () => {
+                if (purRemNumRef.current && remaining.purine <= 0) {
+                  purRemNumRef.current.textContent = '超标';
+                }
+              },
+            },
+            0
+          );
+
+          // Subtle elastic highlight if any limit is exceeded
+          if (remaining.calories < 0 && calRingBoxRef.current) {
+            tl.fromTo(
+              calRingBoxRef.current,
+              { scale: 1 },
+              { scale: 1.06, duration: 0.22, yoyo: true, repeat: 1, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' },
+              0.55
+            );
+          }
+          if (remaining.sodium < 0 && sodRingBoxRef.current) {
+            tl.fromTo(
+              sodRingBoxRef.current,
+              { scale: 1 },
+              { scale: 1.06, duration: 0.22, yoyo: true, repeat: 1, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' },
+              0.62
+            );
+          }
+          if (remaining.purine <= 0 && purRingBoxRef.current) {
+            tl.fromTo(
+              purRingBoxRef.current,
+              { scale: 1 },
+              { scale: 1.06, duration: 0.22, yoyo: true, repeat: 1, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' },
+              0.69
+            );
+          }
+
+          if (!prev.initialized) {
+            const insightCard = containerRef.current?.querySelector('.home-insight-card');
+            if (insightCard) {
+              gsap.fromTo(
+                insightCard,
+                { y: 12, opacity: 0 },
+                { y: 0, opacity: 1, duration: 0.38, delay: 0.14, ease: 'power2.out', clearProps: 'transform,opacity' }
+              );
+            }
+          }
+        }
+
+        prevMetricsRef.current = {
+          initialized: true,
+          calPct,
+          sodPct,
+          purPct,
+          calRem: remaining.calories,
+          sodRem: remaining.sodium,
+          purRem: remaining.purine,
+          calConsumed: totalConsumed.calories,
+          sodConsumed: totalConsumed.sodium,
+          purConsumed: totalConsumed.purine,
+        };
+      });
+
+      return () => mm.revert();
+    },
+    {
+      scope: containerRef,
+      dependencies: [
+        totalConsumed.calories,
+        totalConsumed.sodium,
+        totalConsumed.purine,
+        calorieTarget,
+        dailyTargets.sodium,
+        dailyTargets.purine,
+      ],
+    }
+  );
 
   // Helper to determine text color based on remaining amount
-  const getRemainingColor = (value: number, type: 'CAL' | 'SOD' | 'PUR') => {
+  const getRemainingColor = (value: number) => {
     if (value < 0) return 'text-[#fa5c38]'; // Warning color if exceeded
     return 'text-white';
   };
@@ -110,9 +327,10 @@ const HomeView: React.FC<HomeViewProps> = ({ signedIn, admin, onViewChange, meal
 
   const msgStyle = getMessageCardStyle(latestMessage?.type || 'ADVICE');
   const unreadCount = appMessages.filter(m => !m.isRead).length;
+  const sodDisplay = formatSodiumRemaining(remaining.sodium);
 
   return (
-    <div className="flex flex-col w-full h-full pb-28">
+    <div ref={containerRef} className="flex flex-col w-full h-full pb-28">
       <header className="flex items-center justify-between p-6 pb-2">
         <div className="flex items-center gap-2 text-white/80">
           <span className="material-symbols-outlined text-[28px]">landscape</span>
@@ -134,47 +352,66 @@ const HomeView: React.FC<HomeViewProps> = ({ signedIn, admin, onViewChange, meal
           {/* Left Ring: Calories */}
           <div className="flex flex-col items-center gap-3 flex-1">
             <div
-              className="relative w-20 h-20 rounded-full flex items-center justify-center shadow-glow-ochre transition-all duration-1000"
-              style={{ background: getProgressStyle(totalConsumed.calories, calorieTarget, '#d9a441', '#1f292b') }}
+              ref={calRingBoxRef}
+              className="relative w-20 h-20 rounded-full flex items-center justify-center shadow-glow-ochre"
             >
-              <div className="absolute inset-[6px] bg-background-dark rounded-full z-10"></div>
+              <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="44" fill="none" stroke="#1f292b" strokeWidth="8" />
+                <circle
+                  ref={calArcRef}
+                  cx="50"
+                  cy="50"
+                  r="44"
+                  fill="none"
+                  stroke="#d9a441"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  strokeDasharray="0 9999"
+                  opacity="0"
+                  transform="rotate(-90 50 50)"
+                />
+              </svg>
               <div className="relative z-20 flex flex-col items-center">
                 <span className="material-symbols-outlined text-ochre text-xl">local_fire_department</span>
               </div>
             </div>
             <div className="text-center">
-              <p className={`text-lg font-bold tracking-wide leading-tight font-serif ${getRemainingColor(remaining.calories, 'CAL')}`}>
-                {remaining.calories}
+              <p ref={calRemNumRef} className={`text-lg font-bold tracking-wide leading-tight font-serif tabular-nums ${getRemainingColor(remaining.calories)}`}>
+                {Math.round(remaining.calories)}
               </p>
-              <p className="text-white/50 text-xs font-bold uppercase tracking-widest font-serif">千卡</p>
+              <p className="text-white/50 text-xs font-bold tracking-widest font-serif">千卡</p>
             </div>
           </div>
 
           {/* Center Ring: Sodium (Primary) */}
           <div className="flex flex-col items-center gap-4 flex-1 -mt-4">
             <div
-              className="relative w-28 h-28 rounded-full flex items-center justify-center shadow-glow-cyan transition-all duration-1000"
-              style={{ background: getProgressStyle(totalConsumed.sodium, dailyTargets.sodium, '#11c4d4', '#1f292b') }}
+              ref={sodRingBoxRef}
+              className="relative w-28 h-28 rounded-full flex items-center justify-center shadow-glow-cyan"
             >
-              <div className="absolute inset-[6px] bg-background-dark rounded-full z-10"></div>
+              <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="44" fill="none" stroke="#1f292b" strokeWidth="7" />
+                <circle
+                  ref={sodArcRef}
+                  cx="50"
+                  cy="50"
+                  r="44"
+                  fill="none"
+                  stroke="#11c4d4"
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                  strokeDasharray="0 9999"
+                  opacity="0"
+                  transform="rotate(-90 50 50)"
+                />
+              </svg>
               <div className="relative z-20 flex flex-col items-center justify-center">
-                {(() => {
-                  const val = remaining.sodium > 1000
-                    ? (remaining.sodium / 1000).toFixed(1) + 'g'
-                    : remaining.sodium + 'mg';
-
-                  // Dynamic font sizing logic
-                  // text-3xl (~30px) for short text, text-2xl (~24px) for medium, text-lg (~18px) for long
-                  let sizeClass = 'text-3xl';
-                  if (val.length >= 6) sizeClass = 'text-lg';
-                  else if (val.length >= 5) sizeClass = 'text-2xl';
-
-                  return (
-                    <span className={`${sizeClass} font-bold tracking-wide font-serif ${getRemainingColor(remaining.sodium, 'SOD')}`}>
-                      {val}
-                    </span>
-                  );
-                })()}
+                <span
+                  ref={sodRemNumRef}
+                  className={`${sodDisplay.sizeClass} font-bold tracking-wide font-serif tabular-nums ${getRemainingColor(remaining.sodium)}`}
+                >
+                  {sodDisplay.text}
+                </span>
                 <span className="text-white/50 text-xs font-bold tracking-widest font-serif mt-0.5">钠</span>
               </div>
             </div>
@@ -186,29 +423,44 @@ const HomeView: React.FC<HomeViewProps> = ({ signedIn, admin, onViewChange, meal
           {/* Right Ring: Purine */}
           <div className="flex flex-col items-center gap-3 flex-1">
             <div
-              className="relative w-20 h-20 rounded-full flex items-center justify-center shadow-glow-purple transition-all duration-1000"
-              style={{ background: getProgressStyle(totalConsumed.purine, dailyTargets.purine, '#9d4edd', '#1f292b') }}
+              ref={purRingBoxRef}
+              className="relative w-20 h-20 rounded-full flex items-center justify-center shadow-glow-purple"
             >
-              <div className="absolute inset-[6px] bg-background-dark rounded-full z-10"></div>
+              <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="44" fill="none" stroke="#1f292b" strokeWidth="8" />
+                <circle
+                  ref={purArcRef}
+                  cx="50"
+                  cy="50"
+                  r="44"
+                  fill="none"
+                  stroke="#9d4edd"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  strokeDasharray="0 9999"
+                  opacity="0"
+                  transform="rotate(-90 50 50)"
+                />
+              </svg>
               <div className="relative z-20 flex flex-col items-center">
                 <span className="material-symbols-outlined text-purple text-xl">water_drop</span>
               </div>
             </div>
             <div className="text-center">
-              <p className={`text-lg font-bold tracking-wide leading-tight font-serif ${getRemainingColor(remaining.purine, 'PUR')}`}>
-                {remaining.purine > 0 ? remaining.purine : '超标'}
+              <p ref={purRemNumRef} className={`text-lg font-bold tracking-wide leading-tight font-serif tabular-nums ${getRemainingColor(remaining.purine)}`}>
+                {remaining.purine > 0 ? Math.round(remaining.purine) : '超标'}
               </p>
-              <p className="text-white/50 text-xs font-bold uppercase tracking-widest font-serif">嘌呤(mg)</p>
+              <p className="text-white/50 text-xs font-bold tracking-widest font-serif">嘌呤(mg)</p>
             </div>
           </div>
 
         </div>
-        <dl aria-label="当日营养摄入和建议量" className="mt-5 grid grid-cols-3 gap-2 border-t border-white/10 pt-4 text-center text-xs text-slate-300">
-          <div><dt>能量 · 千卡</dt><dd className="font-semibold text-white">{Math.round(totalConsumed.calories)} / {calorieTarget || '待计算'}</dd></div>
-          <div><dt>钠 · 毫克</dt><dd className="font-semibold text-white">{Math.round(totalConsumed.sodium)} / {dailyTargets.sodium}</dd></div>
-          <div><dt>嘌呤 · 毫克</dt><dd className="font-semibold text-white">{Math.round(totalConsumed.purine)} / {dailyTargets.purine}</dd></div>
+        <dl aria-label="当日营养摄入和建议量" className="mt-5 grid grid-cols-3 gap-2 border-t border-white/10 pt-4 text-center text-xs font-serif tracking-wide text-slate-300">
+          <div><dt>能量 · 千卡</dt><dd className="font-semibold text-white font-serif tabular-nums"><span ref={calConsumedRef}>{Math.round(totalConsumed.calories)}</span> / {calorieTarget || '待计算'}</dd></div>
+          <div><dt>钠 · 毫克</dt><dd className="font-semibold text-white font-serif tabular-nums"><span ref={sodConsumedRef}>{Math.round(totalConsumed.sodium)}</span> / {dailyTargets.sodium}</dd></div>
+          <div><dt>嘌呤 · 毫克</dt><dd className="font-semibold text-white font-serif tabular-nums"><span ref={purConsumedRef}>{Math.round(totalConsumed.purine)}</span> / {dailyTargets.purine}</dd></div>
         </dl>
-        <p className="mt-2 text-center text-xs text-slate-400">已摄入 / 建议量或上限{hasPending && '（含待同步记录）'}</p>
+        <p className="mt-2 text-center text-xs font-serif tracking-wide text-slate-400">已摄入 / 建议量或上限{hasPending && '（含待同步记录）'}</p>
       </section>
 
       {signedIn ? <FoodCatalog admin={admin} /> : (
@@ -227,7 +479,9 @@ const HomeView: React.FC<HomeViewProps> = ({ signedIn, admin, onViewChange, meal
       <section className="px-4 flex flex-col gap-5">
         <div className="flex items-center justify-between px-2">
           <div className="flex items-center gap-3">
-            <h3 className="text-white font-serif font-bold text-xl tracking-wide">AI 智能洞察</h3>
+            <h3 className="text-white font-serif font-bold text-xl tracking-wide leading-none">
+              AI 智能洞察
+            </h3>
           </div>
           <button
             onClick={() => onViewChange(View.MESSAGES)}
@@ -246,7 +500,7 @@ const HomeView: React.FC<HomeViewProps> = ({ signedIn, admin, onViewChange, meal
 
         {/* Dynamic Insight Card based on Latest Message */}
         {latestMessage && (
-          <div className={`group relative overflow-hidden rounded-2xl border ${msgStyle.border} p-0 shadow-lg transition-all duration-500 hover:shadow-2xl hover:-translate-y-0.5 animate-fade-in bg-surface-dark`}>
+          <div className={`home-insight-card group relative overflow-hidden rounded-2xl border ${msgStyle.border} p-0 shadow-lg transition-shadow duration-500 hover:shadow-2xl bg-surface-dark`}>
             {/* Background with Gradient */}
             <div className={`absolute inset-0 ${msgStyle.bg} opacity-90`}></div>
             <div className={`absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-50`}></div>
@@ -260,7 +514,7 @@ const HomeView: React.FC<HomeViewProps> = ({ signedIn, admin, onViewChange, meal
                 <div className={`w-8 h-8 rounded-lg ${msgStyle.iconBg} flex items-center justify-center ${msgStyle.iconColor} shadow-sm ring-1 ring-white/10`}>
                   <span className="material-symbols-outlined text-[20px]">{msgStyle.icon}</span>
                 </div>
-                <h4 className={`text-base font-bold font-sans tracking-wide ${msgStyle.textColor} flex-1 truncate`}>
+                <h4 className={`text-base font-bold font-serif tracking-wide ${msgStyle.textColor} flex-1 truncate`}>
                   {latestMessage.title}
                 </h4>
                 {/* Optional Status Indicator */}
@@ -269,15 +523,10 @@ const HomeView: React.FC<HomeViewProps> = ({ signedIn, admin, onViewChange, meal
 
               {/* Content Body */}
               <div className="pl-1">
-                <p className="text-slate-300 text-sm leading-relaxed text-justify font-sans tracking-wide opacity-90">
+                <p className="text-slate-300 text-sm leading-relaxed text-justify font-serif tracking-wide opacity-90">
                   {latestMessage.content}
                 </p>
               </div>
-
-              {/* Footer / Action (Optional, for future layout) */}
-              {/* <div className="mt-3 pt-3 border-t border-white/5 flex justify-end">
-                <span className="text-[10px] text-white/40 font-serif tracking-widest">JUST NOW</span>
-              </div> */}
             </div>
           </div>
         )}

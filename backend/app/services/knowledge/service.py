@@ -120,6 +120,22 @@ class KnowledgeService:
 
         bundles = await self._load_rule_bundles(db, normalized.disease_codes, food.food_code)
         if not bundles:
+            redline = self._evaluate_nutrient_redlines(food, normalized.disease_codes)
+            if redline is not None:
+                level, reason, triggered_codes = redline
+                return LocalDecision(
+                    food_code=food.food_code,
+                    food_name=food.name_zh,
+                    recommendation_level=level,
+                    matched_disease_codes=triggered_codes or normalized.disease_codes,
+                    risk_tags=food.risk_tags_json or [],
+                    summary=reason,
+                    origin=KnowledgeOrigin.LOCAL_RULE,
+                    fallback_status=FallbackStatus.LOCAL_BLOCKED_NO_CLOUD,
+                    citations=[],
+                    caution_note="命中营养素/临床风险红线，本地规则直接阻断，云端仅可解释原因或提供替代方案。",
+                    unmapped_conditions=normalized.unmapped_conditions,
+                )
             return LocalDecision(
                 food_code=food.food_code,
                 food_name=food.name_zh,
@@ -135,18 +151,29 @@ class KnowledgeService:
         missing_disease_codes = [
             disease_code for disease_code in normalized.disease_codes if disease_code not in {bundle.rule.disease_code for bundle in bundles}
         ]
-        fallback_status = self._determine_fallback_status(strictest.rule.recommendation_level, missing_disease_codes)
-
+        effective_level = strictest.rule.recommendation_level
+        matched_codes = [bundle.rule.disease_code for bundle in bundles]
         citations = self._merge_citations([bundle.citations for bundle in bundles])
         summary = self._build_rule_summary(food, bundles, missing_disease_codes, user)
         conflict_notes = [bundle.rule.conflict_note for bundle in bundles if bundle.rule.conflict_note]
         caution_notes = [bundle.rule.caution_note for bundle in bundles if bundle.rule.caution_note]
 
+        redline = self._evaluate_nutrient_redlines(food, missing_disease_codes) if missing_disease_codes else None
+        if redline is not None:
+            redline_level, redline_reason, triggered_codes = redline
+            if SEVERITY_ORDER[redline_level] > SEVERITY_ORDER[effective_level]:
+                effective_level = redline_level
+            matched_codes.extend(triggered_codes)
+            summary = f"{summary} {redline_reason}"
+            caution_notes.append("命中营养素/临床风险红线，本地规则直接阻断。")
+
+        fallback_status = self._determine_fallback_status(effective_level, missing_disease_codes)
+
         return LocalDecision(
             food_code=food.food_code,
             food_name=food.name_zh,
-            recommendation_level=strictest.rule.recommendation_level,
-            matched_disease_codes=self._unique([bundle.rule.disease_code for bundle in bundles]),
+            recommendation_level=effective_level,
+            matched_disease_codes=self._unique(matched_codes),
             risk_tags=food.risk_tags_json or [],
             portion_guidance=strictest.rule.portion_guidance,
             frequency_guidance=strictest.rule.frequency_guidance,
@@ -368,6 +395,45 @@ class KnowledgeService:
             if restriction_norm in normalized_food_tokens or any(restriction_norm in token for token in normalized_food_tokens):
                 reasons.append(f"显式忌口命中：{restriction}")
         return self._unique(reasons)
+
+    def _evaluate_nutrient_redlines(
+        self,
+        food: FoodItem,
+        disease_codes: list[str],
+    ) -> Optional[tuple[RecommendationLevel, str, list[str]]]:
+        """Apply deterministic nutrient and risk-tag clinical guardrails when explicit rules are missing."""
+        if not disease_codes:
+            return None
+        risk_tags = {normalize_food_text(tag) for tag in (food.risk_tags_json or [])}
+        reasons: list[str] = []
+        triggered: list[str] = []
+
+        if "gout" in disease_codes and (
+            (food.purine_per_100g is not None and food.purine_per_100g >= 150)
+            or "shellfish" in risk_tags
+            or "high_purine" in risk_tags
+        ):
+            triggered.append("gout")
+            purine_text = f"（嘌呤 {food.purine_per_100g} mg/100g）" if food.purine_per_100g is not None else "（高嘌呤/贝类风险标签）"
+            reasons.append(f"{food.name_zh}{purine_text}属于痛风高危食材，建议避免")
+
+        for disease_code in ("hypertension", "ckd"):
+            if disease_code in disease_codes and (
+                (food.sodium_per_100g is not None and food.sodium_per_100g >= 500)
+                or ((food.sodium_per_100g or 0) >= 300 and "high_sodium" in risk_tags)
+            ):
+                triggered.append(disease_code)
+                sodium_text = f"{food.sodium_per_100g} mg/100g" if food.sodium_per_100g is not None else "高钠标签"
+                label = "高血压" if disease_code == "hypertension" else "慢性肾病"
+                reasons.append(f"{food.name_zh}含钠较高（{sodium_text}），{label}人群应严格避免")
+
+        if "diabetes" in disease_codes and ("high_sugar" in risk_tags or "high_gi" in risk_tags):
+            triggered.append("diabetes")
+            reasons.append(f"{food.name_zh}属于高糖/高升糖指数食材，控糖人群应避免")
+
+        if not reasons:
+            return None
+        return RecommendationLevel.AVOID, "；".join(self._unique(reasons)) + "。", self._unique(triggered)
 
     def _determine_fallback_status(
         self,

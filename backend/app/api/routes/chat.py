@@ -4,7 +4,8 @@ AI 对话 API 路由
 
 from typing import Any, AsyncGenerator, List, Optional
 
-from fastapi import APIRouter, HTTPException, Response, status, UploadFile, File, Form
+import asyncio
+from fastapi import APIRouter, HTTPException, Request, Response, status, UploadFile, File, Form
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 import base64
@@ -14,9 +15,12 @@ import time
 
 from app.api.deps import DbSession, CurrentUser
 from app.core.config import settings
+from app.models.agent import AgentPendingAction
 from app.models.chat import ChatSession, ChatMessage, MessageRole
+from app.services.agent.runtime import diet_agent_runtime
 from app.models.health_condition import HealthCondition
 from app.models.meal import MealType, FoodCategory
+from app.schemas.chat import ChatToolRequest, ChatToolResponse
 from app.schemas.chat import (
     ChatMessageCreate,
     ChatSessionCreate,
@@ -29,8 +33,16 @@ from app.schemas.chat import (
 )
 from app.schemas.common import PaginatedResponse
 from app.schemas.meal import MealResponse
-from app.schemas.intake import IntakeConfirmItem, IntakeConfirmRequest, IntakeSource
+from app.schemas.intake import IntakeConfirmItem, IntakeConfirmRequest, IntakeParseStatus, IntakeSource, TextParseRequest
 from app.services.ai_service import doubao_service
+from app.services.chat_tools import (
+    AGENT_TOOL_DEFINITIONS,
+    TEXT_INTAKE_TOOL,
+    build_today_intake_context,
+    detect_local_chart_or_food_intent,
+    execute_agent_tool_call,
+    run_chat_visualization_tool,
+)
 from app.services.intake import IntakeService
 from app.services.knowledge import KnowledgeService, write_knowledge_audit_log
 from app.services.knowledge.severity import pick_strictest_recommendation_level
@@ -86,6 +98,95 @@ def _history_to_prompt_messages(history: list[ChatMessage]) -> tuple[list[dict[s
         history_chars += len(content)
         messages.append({"role": msg.role.value, "content": content})
     return messages, history_chars
+
+
+async def _safe_today_intake_context(db, user, conditions) -> Optional[str]:
+    try:
+        return await build_today_intake_context(db, user, conditions)
+    except Exception:
+        return None
+
+
+async def _safe_detect_chart_or_food(db, user, conditions, query: str) -> Optional[dict[str, Any]]:
+    try:
+        return await detect_local_chart_or_food_intent(
+            db,
+            user=user,
+            conditions=conditions,
+            query=query,
+            allow_food_card_fallback=not bool(settings.active_agent_api_key),
+        )
+    except Exception:
+        return None
+
+
+async def _safe_cloud_agent_tool(
+    db,
+    *,
+    messages: list[dict[str, Any]],
+    history: list[ChatMessage],
+    input_text: str,
+    user,
+    conditions: list[HealthCondition],
+    local_guardrail: Optional[str] = None,
+    today_intake_context: Optional[str] = None,
+    intake_only: bool = False,
+) -> Optional[dict[str, Any]]:
+    selector = getattr(doubao_service, "select_agent_tool", None)
+    if not callable(selector) or not settings.active_agent_api_key:
+        return None
+    try:
+        selected = await selector(
+            messages=messages,
+            user=None if intake_only else user,
+            conditions=[] if intake_only else conditions,
+            tools=[TEXT_INTAKE_TOOL] if intake_only else AGENT_TOOL_DEFINITIONS,
+            today_intake_context=today_intake_context,
+            local_guardrail=local_guardrail,
+        )
+        if not selected or not selected.get("name"):
+            return None
+        arguments = selected.get("arguments") or {}
+        if selected["name"] == TEXT_INTAKE_TOOL["function"]["name"]:
+            context = None
+            if arguments.get("continue_previous_draft") is True:
+                previous = next((message for message in reversed(history) if message.role == MessageRole.ASSISTANT), None)
+                pending = (previous.attachments or {}).get("intake_draft") if previous else None
+                if isinstance(pending, dict) and pending.get("status") == IntakeParseStatus.NEEDS_CLARIFICATION.value:
+                    context = pending.get("raw_input_text")
+                if not context:
+                    return None
+            draft = await intake_service.parse_text(
+                db,
+                user=user,
+                conditions=conditions,
+                data=TextParseRequest(text=input_text, context_text=context),
+                intent_confirmed=True,
+            )
+            if draft.status == IntakeParseStatus.NEEDS_CLARIFICATION:
+                if context:
+                    draft.raw_input_text = f"{context}\n{input_text}"[:2000]
+                text = draft.follow_up_prompt or "请补充这餐具体吃了什么。"
+            elif draft.status == IntakeParseStatus.READY and draft.candidates:
+                text = "已生成待确认的饮食草稿，请检查后确认写入日志。"
+            else:
+                return None
+            return {
+                "markdown": text,
+                "intake_draft": draft.model_dump(mode="json"),
+                "agent_steps": [{"tool": "draft_text_intake", "label": "文本记餐", "status": "done"}],
+            }
+        if intake_only:
+            return None
+        return await execute_agent_tool_call(
+            db,
+            user=user,
+            conditions=conditions,
+            tool_name=str(selected["name"]),
+            arguments=arguments,
+        )
+    except Exception:
+        return None
 
 
 def _is_local_direct_response(summary) -> bool:
@@ -253,135 +354,135 @@ async def get_session(session_id: int, current_user: CurrentUser, db: DbSession)
     )
 
 
+def _extract_clarification_context(history: list[ChatMessage]) -> Optional[str]:
+    previous = next((m for m in reversed(history) if m.role == MessageRole.ASSISTANT), None)
+    pending = (previous.attachments or {}).get("intake_draft") if previous else None
+    if isinstance(pending, dict) and pending.get("status") == IntakeParseStatus.NEEDS_CLARIFICATION.value:
+        return pending.get("raw_input_text")
+    return None
+
+
+def _build_message_attachments(
+    *,
+    run_res,
+    summary,
+) -> dict[str, Any]:
+    if run_res.knowledge is not None:
+        attachments: dict[str, Any] = {"knowledge": run_res.knowledge}
+    else:
+        attachments = _knowledge_attachment(
+            response_origin=KnowledgeOrigin(run_res.origin),
+            summary=summary,
+            called_cloud=run_res.called_cloud,
+            cloud_call_reason=run_res.cloud_call_reason,
+            cloud_blocked_reason=run_res.cloud_blocked_reason,
+        )
+    if run_res.chart is not None:
+        attachments["chart"] = run_res.chart
+    if run_res.agent_steps:
+        attachments["agent_steps"] = run_res.agent_steps
+    if run_res.pending_action is not None:
+        attachments["pending_action"] = run_res.pending_action
+    if run_res.intake_draft is not None:
+        attachments["intake_draft"] = run_res.intake_draft
+    attachments["usage"] = run_res.usage.model_dump()
+    return attachments
+
+
+async def _link_pending_action_message(db, pending_action: Optional[dict[str, Any]], message_id: int) -> None:
+    if not pending_action or not pending_action.get("action_id"):
+        return
+    try:
+        row = (
+            await db.execute(
+                select(AgentPendingAction).where(AgentPendingAction.id == str(pending_action["action_id"]))
+            )
+        ).scalar_one_or_none()
+        if row is not None:
+            row.message_id = message_id
+            await db.flush()
+    except Exception:
+        pass
+
+
 @router.post("/sessions/{session_id}/messages", response_model=ChatMessageResponse)
 async def send_message(
     session_id: int,
     data: ChatMessageCreate,
     response: Response,
     current_user: CurrentUser,
-    db: DbSession
+    db: DbSession,
 ):
-    """
-    发送消息并获取 AI 回复
-    """
+    """发送消息并通过 LangGraph DietAgentRuntime 获取多步 Agent 回复。"""
     request_id = _new_request_id()
     response.headers["X-Request-ID"] = request_id
     total_start = time.perf_counter()
-    timings: dict[str, Any] = {
-        "cloud_called": False,
-        "request_type": "json",
-    }
 
-    # 验证会话存在
-    stage_start = time.perf_counter()
     result = await db.execute(
-        select(ChatSession).where(
-            ChatSession.id == session_id,
-            ChatSession.user_id == current_user.id
-        )
+        select(ChatSession).where(ChatSession.id == session_id, ChatSession.user_id == current_user.id)
     )
     session = result.scalar_one_or_none()
-    timings["session_lookup_ms"] = _elapsed_ms(stage_start)
-    
     if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="会话不存在"
-        )
-    
-    # 保存用户消息
-    stage_start = time.perf_counter()
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="会话不存在")
+
     user_message = ChatMessage(
         session_id=session_id,
         role=MessageRole.USER,
         content=data.content,
-        attachments=data.attachments
+        attachments=data.attachments,
     )
     db.add(user_message)
     await db.flush()
-    timings["user_message_flush_ms"] = _elapsed_ms(stage_start)
-    
-    # 获取历史消息
-    stage_start = time.perf_counter()
+
     history = await _load_recent_history(db, session_id)
-    timings["history_query_ms"] = _elapsed_ms(stage_start)
-    timings["history_message_count"] = len(history)
-    
-    # 构建消息列表
-    messages, history_chars = _history_to_prompt_messages(history)
-    timings["history_chars"] = history_chars
-    
-    # 获取用户健康状况
-    stage_start = time.perf_counter()
+    messages, _ = _history_to_prompt_messages(history)
     conditions = await get_user_conditions(current_user.id, db)
-    timings["conditions_query_ms"] = _elapsed_ms(stage_start)
-    
-    stage_start = time.perf_counter()
+
     summary = await knowledge_service.summarize_query_for_user(
-        db,
+        db, user=current_user, conditions=conditions, query=data.content
+    )
+
+    class _SyncSummaryKnowledge:
+        async def summarize_query_for_user(self, *_args, **_kwargs):
+            return summary
+
+        def render_local_markdown(self, s):
+            return knowledge_service.render_local_markdown(s)
+
+        def build_local_guardrail(self, s):
+            return knowledge_service.build_local_guardrail(s)
+
+    run_res = await diet_agent_runtime.run(
+        db=db,
         user=current_user,
+        session=session,
+        history=history,
         conditions=conditions,
-        query=data.content,
+        user_query=data.content,
+        request_id=request_id,
+        knowledge_service=_SyncSummaryKnowledge(),
+        ai_service=doubao_service,
+        stream=False,
+        previous_clarification_context=_extract_clarification_context(history),
+        fallback_history_messages=messages,
+        intake_service=intake_service,
     )
-    timings["knowledge_summary_ms"] = _elapsed_ms(stage_start)
 
-    called_cloud = False
-    cloud_call_reason = None
-    cloud_blocked_reason = None
-    ai_metrics: dict[str, Any] = {}
-    if _is_local_direct_response(summary):
-        ai_response = knowledge_service.render_local_markdown(summary)
-        if summary.fallback_status == FallbackStatus.LOCAL_BLOCKED_NO_CLOUD:
-            cloud_blocked_reason = "本地命中过敏、AVOID 或 LIMIT 约束，云端不得放宽。"
-        else:
-            cloud_blocked_reason = "本地知识已足够回答当前问题，无需调用云端。"
-        response_origin = summary.origin
-        timings["prompt_build_ms"] = 0
-        timings["prompt_chars"] = 0
-        timings["message_count"] = len(messages)
-        timings["doubao_total_ms"] = 0
-        timings["response_chars"] = len(ai_response)
-    else:
-        called_cloud = True
-        timings["cloud_called"] = True
-        cloud_call_reason = {
-            FallbackStatus.LOCAL_PARTIAL_ALLOW_CLOUD: "本地已命中部分知识，调用云端补充解释与替代建议。",
-            FallbackStatus.NO_LOCAL_MATCH_ALLOW_CLOUD: "本地知识未命中，调用云端兜底。",
-        }.get(summary.fallback_status, "调用云端补充说明。")
-        ai_response = await doubao_service.chat(
-            messages=messages,
-            user=current_user,
-            conditions=conditions,
-            stream=False,
-            local_guardrail=knowledge_service.build_local_guardrail(summary),
-            metrics=ai_metrics,
-        )
-        timings.update(ai_metrics)
-        response_origin = KnowledgeOrigin.MIXED if summary.origin != KnowledgeOrigin.CLOUD_SUPPLEMENT else KnowledgeOrigin.CLOUD_SUPPLEMENT
-        timings.setdefault("response_chars", len(ai_response or ""))
-
-    # 保存 AI 回复
-    stage_start = time.perf_counter()
-    attachments = _knowledge_attachment(
-        response_origin=response_origin,
-        summary=summary,
-        called_cloud=called_cloud,
-        cloud_call_reason=cloud_call_reason,
-        cloud_blocked_reason=cloud_blocked_reason,
-    )
+    attachments = _build_message_attachments(run_res=run_res, summary=summary)
     assistant_message = ChatMessage(
         session_id=session_id,
         role=MessageRole.ASSISTANT,
-        content=ai_response,
+        content=run_res.markdown,
         attachments=attachments,
-        model="doubao"
+        model=run_res.model_name or "diet_agent",
+        tokens_used=run_res.usage.total_tokens or None,
     )
     db.add(assistant_message)
     await db.flush()
     await db.refresh(assistant_message)
-    timings["assistant_flush_ms"] = _elapsed_ms(stage_start)
+    await _link_pending_action_message(db, run_res.pending_action, assistant_message.id)
 
-    stage_start = time.perf_counter()
+    response_origin = KnowledgeOrigin(run_res.origin)
     await write_knowledge_audit_log(
         db,
         user_id=current_user.id,
@@ -395,16 +496,21 @@ async def send_message(
         matched_food_codes=summary.matched_food_codes,
         unmapped_conditions=summary.unmapped_conditions,
         local_decision_level=pick_strictest_recommendation_level(summary.local_decisions),
-        called_cloud=called_cloud,
-        cloud_call_reason=cloud_call_reason,
-        cloud_blocked_reason=cloud_blocked_reason,
+        called_cloud=run_res.called_cloud,
+        cloud_call_reason=run_res.cloud_call_reason,
+        cloud_blocked_reason=run_res.cloud_blocked_reason,
     )
-    timings["audit_flush_ms"] = _elapsed_ms(stage_start)
-    timings["fallback_status"] = summary.fallback_status.value
-    timings["origin"] = response_origin.value
-    timings["chat_total_ms"] = _elapsed_ms(total_start)
-    _log_chat_timing(request_id, timings)
-    
+    _log_chat_timing(
+        request_id,
+        {
+            "request_type": "json",
+            "chat_total_ms": _elapsed_ms(total_start),
+            "origin": run_res.origin,
+            "fallback_status": summary.fallback_status.value,
+            "steps": len(run_res.agent_steps),
+            "total_tokens": run_res.usage.total_tokens,
+        },
+    )
     return ChatMessageResponse.model_validate(assistant_message)
 
 
@@ -413,47 +519,29 @@ async def send_message_stream(
     session_id: int,
     data: ChatMessageCreate,
     current_user: CurrentUser,
-    db: DbSession
+    db: DbSession,
+    request: Request = None,
 ):
-    """
-    流式发送消息并获取 AI 回复。
-
-    使用 SSE-like 事件格式，前端通过 fetch stream 读取。
-    """
+    """通过 LangGraph DietAgentRuntime 实时流式推送工具轨迹、图表、HITL 确认卡与综合回答。"""
     request_id = _new_request_id()
 
     async def event_stream() -> AsyncGenerator[str, None]:
         total_start = time.perf_counter()
-        timings: dict[str, Any] = {
-            "cloud_called": False,
-            "request_type": "stream",
-        }
         summary = None
         response_origin = KnowledgeOrigin.CLOUD_SUPPLEMENT
-        called_cloud = False
-        cloud_call_reason = None
-        cloud_blocked_reason = None
-        assistant_message = None
-        response_parts: list[str] = []
 
         yield _sse_event("meta", {"request_id": request_id, "session_id": session_id})
 
         try:
             yield _sse_event("status", {"stage": "session_lookup", "message": "正在确认会话..."})
-            stage_start = time.perf_counter()
             result = await db.execute(
-                select(ChatSession).where(
-                    ChatSession.id == session_id,
-                    ChatSession.user_id == current_user.id
-                )
+                select(ChatSession).where(ChatSession.id == session_id, ChatSession.user_id == current_user.id)
             )
             session = result.scalar_one_or_none()
-            timings["session_lookup_ms"] = _elapsed_ms(stage_start)
             if not session:
                 yield _sse_event("error", {"message": "会话不存在", "request_id": request_id})
                 return
 
-            stage_start = time.perf_counter()
             user_message = ChatMessage(
                 session_id=session_id,
                 role=MessageRole.USER,
@@ -462,102 +550,92 @@ async def send_message_stream(
             )
             db.add(user_message)
             await db.flush()
-            timings["user_message_flush_ms"] = _elapsed_ms(stage_start)
 
-            stage_start = time.perf_counter()
             history = await _load_recent_history(db, session_id)
-            timings["history_query_ms"] = _elapsed_ms(stage_start)
-            timings["history_message_count"] = len(history)
-            messages, history_chars = _history_to_prompt_messages(history)
-            timings["history_chars"] = history_chars
-
-            yield _sse_event("status", {"stage": "knowledge_check", "message": "正在检查本地饮食规则..."})
-            stage_start = time.perf_counter()
+            messages, _ = _history_to_prompt_messages(history)
             conditions = await get_user_conditions(current_user.id, db)
-            timings["conditions_query_ms"] = _elapsed_ms(stage_start)
 
-            stage_start = time.perf_counter()
-            summary = await knowledge_service.summarize_query_for_user(
-                db,
-                user=current_user,
-                conditions=conditions,
-                query=data.content,
-            )
-            timings["knowledge_summary_ms"] = _elapsed_ms(stage_start)
+            captured_summary: dict[str, Any] = {}
 
-            if _is_local_direct_response(summary):
-                ai_response = knowledge_service.render_local_markdown(summary)
-                response_parts.append(ai_response)
-                if summary.fallback_status == FallbackStatus.LOCAL_BLOCKED_NO_CLOUD:
-                    cloud_blocked_reason = "本地命中过敏、AVOID 或 LIMIT 约束，云端不得放宽。"
-                else:
-                    cloud_blocked_reason = "本地知识已足够回答当前问题，无需调用云端。"
-                response_origin = summary.origin
-                timings["prompt_build_ms"] = 0
-                timings["prompt_chars"] = 0
-                timings["message_count"] = len(messages)
-                timings["doubao_first_chunk_ms"] = 0
-                timings["doubao_total_ms"] = 0
-                timings["response_chars"] = len(ai_response)
-                yield _sse_event("status", {"stage": "local_answer", "message": "已命中本地规则，正在生成回复..."})
-                timings["stream_first_chunk_ms"] = _elapsed_ms(total_start)
-                yield _sse_event("delta", {"content": ai_response})
-            else:
-                called_cloud = True
-                timings["cloud_called"] = True
-                cloud_call_reason = {
-                    FallbackStatus.LOCAL_PARTIAL_ALLOW_CLOUD: "本地已命中部分知识，调用云端补充解释与替代建议。",
-                    FallbackStatus.NO_LOCAL_MATCH_ALLOW_CLOUD: "本地知识未命中，调用云端兜底。",
-                }.get(summary.fallback_status, "调用云端补充说明。")
-                yield _sse_event("status", {"stage": "model_connect", "message": "正在连接模型..."})
-                ai_metrics: dict[str, Any] = {}
-                stream = await doubao_service.chat(
-                    messages=messages,
-                    user=current_user,
-                    conditions=conditions,
-                    stream=True,
-                    local_guardrail=knowledge_service.build_local_guardrail(summary),
-                    metrics=ai_metrics,
+            class _StreamSummaryWrapper:
+                async def summarize_query_for_user(self, *args, **kwargs):
+                    res = await knowledge_service.summarize_query_for_user(*args, **kwargs)
+                    captured_summary["value"] = res
+                    return res
+
+                def render_local_markdown(self, s):
+                    return knowledge_service.render_local_markdown(s)
+
+                def build_local_guardrail(self, s):
+                    return knowledge_service.build_local_guardrail(s)
+
+            queue: asyncio.Queue[Optional[tuple[str, dict[str, Any]]]] = asyncio.Queue()
+
+            async def _emit_to_queue(ev: str, payload: dict[str, Any]) -> None:
+                await queue.put((ev, payload))
+
+            async def _check_disconnected() -> bool:
+                if request is None:
+                    return False
+                try:
+                    return await request.is_disconnected()
+                except Exception:
+                    return False
+
+            async def _runner():
+                try:
+                    return await diet_agent_runtime.run(
+                        db=db,
+                        user=current_user,
+                        session=session,
+                        history=history,
+                        conditions=conditions,
+                        user_query=data.content,
+                        request_id=request_id,
+                        knowledge_service=_StreamSummaryWrapper(),
+                        ai_service=doubao_service,
+                        stream=True,
+                        emit=_emit_to_queue,
+                        is_disconnected=_check_disconnected,
+                        previous_clarification_context=_extract_clarification_context(history),
+                        fallback_history_messages=messages,
+                        intake_service=intake_service,
+                    )
+                finally:
+                    await queue.put(None)
+
+            task = asyncio.create_task(_runner())
+            while True:
+                item = await queue.get()
+                if item is None:
+                    break
+                ev, payload = item
+                yield _sse_event(ev, payload)
+
+            run_res = await task
+            summary = captured_summary.get("value")
+            if summary is None:
+                summary = await knowledge_service.summarize_query_for_user(
+                    db, user=current_user, conditions=conditions, query=data.content
                 )
-                yield _sse_event("status", {"stage": "model_generate", "message": "正在生成回复..."})
-                async for chunk in stream:
-                    if not chunk:
-                        continue
-                    response_parts.append(chunk)
-                    timings.setdefault("stream_first_chunk_ms", _elapsed_ms(total_start))
-                    yield _sse_event("delta", {"content": chunk})
-                timings.update(ai_metrics)
-                response_origin = KnowledgeOrigin.MIXED if summary.origin != KnowledgeOrigin.CLOUD_SUPPLEMENT else KnowledgeOrigin.CLOUD_SUPPLEMENT
 
-            ai_response = "".join(response_parts)
-            timings.setdefault("stream_first_chunk_ms", None)
-            timings.setdefault("response_chars", len(ai_response))
+            response_origin = KnowledgeOrigin(run_res.origin)
+            attachments = _build_message_attachments(run_res=run_res, summary=summary)
 
-            stage_start = time.perf_counter()
-            attachments = _knowledge_attachment(
-                response_origin=response_origin,
-                summary=summary,
-                called_cloud=called_cloud,
-                cloud_call_reason=cloud_call_reason,
-                cloud_blocked_reason=cloud_blocked_reason,
-            )
             assistant_message = ChatMessage(
                 session_id=session_id,
                 role=MessageRole.ASSISTANT,
-                content=ai_response,
+                content=run_res.markdown,
                 attachments=attachments,
-                model="doubao",
+                model=run_res.model_name or "diet_agent",
+                tokens_used=run_res.usage.total_tokens or None,
             )
             db.add(assistant_message)
             await db.flush()
             await db.refresh(assistant_message)
-            timings["assistant_flush_ms"] = _elapsed_ms(stage_start)
-
-            stage_start = time.perf_counter()
+            await _link_pending_action_message(db, run_res.pending_action, assistant_message.id)
             await _commit_if_supported(db)
-            timings["assistant_commit_ms"] = _elapsed_ms(stage_start)
 
-            timings["stream_done_ms"] = _elapsed_ms(total_start)
             yield _sse_event(
                 "done",
                 {
@@ -570,7 +648,6 @@ async def send_message_stream(
             )
 
             try:
-                stage_start = time.perf_counter()
                 await write_knowledge_audit_log(
                     db,
                     user_id=current_user.id,
@@ -584,33 +661,29 @@ async def send_message_stream(
                     matched_food_codes=summary.matched_food_codes,
                     unmapped_conditions=summary.unmapped_conditions,
                     local_decision_level=pick_strictest_recommendation_level(summary.local_decisions),
-                    called_cloud=called_cloud,
-                    cloud_call_reason=cloud_call_reason,
-                    cloud_blocked_reason=cloud_blocked_reason,
+                    called_cloud=run_res.called_cloud,
+                    cloud_call_reason=run_res.cloud_call_reason,
+                    cloud_blocked_reason=run_res.cloud_blocked_reason,
                 )
-                timings["audit_flush_ms"] = _elapsed_ms(stage_start)
-                stage_start = time.perf_counter()
                 await _commit_if_supported(db)
-                timings["audit_commit_ms"] = _elapsed_ms(stage_start)
-            except Exception as audit_exc:
+            except Exception:
                 await _rollback_if_supported(db)
-                timings["audit_flush_ms"] = None
-                timings["audit_error"] = audit_exc.__class__.__name__
                 logger.warning("Streaming chat audit write failed", extra={"request_id": request_id})
-            timings["fallback_status"] = summary.fallback_status.value
-            timings["origin"] = response_origin.value
-            timings["chat_total_ms"] = _elapsed_ms(total_start)
-            _log_chat_timing(request_id, timings)
+
+            _log_chat_timing(
+                request_id,
+                {
+                    "request_type": "stream",
+                    "chat_total_ms": _elapsed_ms(total_start),
+                    "origin": run_res.origin,
+                    "fallback_status": summary.fallback_status.value,
+                    "steps": len(run_res.agent_steps),
+                    "total_tokens": run_res.usage.total_tokens,
+                },
+            )
         except Exception as exc:
             await _rollback_if_supported(db)
             logger.exception("Streaming chat failed", extra={"request_id": request_id})
-            timings.setdefault("assistant_flush_ms", 0)
-            timings.setdefault("audit_flush_ms", 0)
-            timings["fallback_status"] = summary.fallback_status.value if summary else None
-            timings["origin"] = response_origin.value if response_origin else None
-            timings["chat_total_ms"] = _elapsed_ms(total_start)
-            timings["error"] = exc.__class__.__name__
-            _log_chat_timing(request_id, timings)
             yield _sse_event(
                 "error",
                 {
@@ -627,6 +700,73 @@ async def send_message_stream(
             "X-Accel-Buffering": "no",
             "X-Request-ID": request_id,
         },
+    )
+
+
+@router.post("/sessions/{session_id}/tool", response_model=ChatToolResponse)
+async def run_chat_tool(
+    session_id: int,
+    data: ChatToolRequest,
+    current_user: CurrentUser,
+    db: DbSession,
+):
+    """运行内置实时数据分析与可视化图表工具并持久化到对话历史。"""
+    result = await db.execute(
+        select(ChatSession).where(
+            ChatSession.id == session_id,
+            ChatSession.user_id == current_user.id,
+        )
+    )
+    session = result.scalar_one_or_none()
+    if not session:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="会话不存在",
+        )
+
+    conditions = await get_user_conditions(current_user.id, db)
+    try:
+        tool_result = await run_chat_visualization_tool(
+            db,
+            user=current_user,
+            conditions=conditions,
+            tool_id=data.tool_id,
+            params=data.params,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+    user_message = ChatMessage(
+        session_id=session_id,
+        role=MessageRole.USER,
+        content=tool_result["user_prompt"],
+        attachments={"tool_call": {"tool_id": data.tool_id, "params": data.params}},
+    )
+    db.add(user_message)
+    await db.flush()
+    await db.refresh(user_message)
+
+    attachments: dict[str, Any] = {
+        "knowledge": tool_result["knowledge"],
+        "chart": tool_result["chart"],
+    }
+    if tool_result.get("agent_steps"):
+        attachments["agent_steps"] = tool_result["agent_steps"]
+    assistant_message = ChatMessage(
+        session_id=session_id,
+        role=MessageRole.ASSISTANT,
+        content=tool_result["markdown"],
+        attachments=attachments,
+        model="local_tool",
+    )
+    db.add(assistant_message)
+    await db.flush()
+    await db.refresh(assistant_message)
+    await _commit_if_supported(db)
+
+    return ChatToolResponse(
+        user_message=ChatMessageResponse.model_validate(user_message),
+        assistant_message=ChatMessageResponse.model_validate(assistant_message),
     )
 
 

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { IntakeCandidate, IntakeDraftSession, FoodCategory } from '../../types';
+import { Draggable, gsap, useGSAP } from '../../utils/gsap';
 
 interface IntakeConfirmationSheetProps {
   session: IntakeDraftSession;
@@ -111,10 +112,92 @@ const IntakeConfirmationSheet: React.FC<IntakeConfirmationSheetProps> = ({
     ? `${staleEvaluationDraftIds.length}条候选修改后尚未重新评估${staleCandidateNames.length > 0 ? `：${staleCandidateNames.slice(0, 3).join('、')}` : ''}${staleCandidateNames.length > 3 ? '等' : ''}`
     : '';
 
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const dragHandleRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      let draggables: Draggable[] = [];
+
+      mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, (context) => {
+        const reduceMotion = Boolean(context.conditions?.reduceMotion);
+        if (!reduceMotion) {
+          const tl = gsap.timeline();
+          if (backdropRef.current) {
+            tl.fromTo(backdropRef.current, { opacity: 0 }, { opacity: 1, duration: 0.22, ease: 'power1.out' }, 0);
+          }
+          if (sheetRef.current) {
+            tl.fromTo(
+              sheetRef.current,
+              { y: 44, scale: 0.98, opacity: 0 },
+              { y: 0, scale: 1, opacity: 1, duration: 0.36, ease: 'power3.out', clearProps: 'opacity,scale' },
+              0.02
+            );
+          }
+          const cards = sheetRef.current?.querySelectorAll('.intake-candidate-card');
+          if (cards && cards.length > 0) {
+            tl.fromTo(
+              Array.from(cards).slice(0, 8),
+              { y: 12, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.28, stagger: 0.04, ease: 'power2.out', clearProps: 'transform,opacity' },
+              0.12
+            );
+          }
+        }
+
+        if (sheetRef.current && dragHandleRef.current) {
+          draggables = Draggable.create(sheetRef.current, {
+            type: 'y',
+            trigger: dragHandleRef.current,
+            bounds: { minY: 0, maxY: 280 },
+            edgeResistance: 0.65,
+            onDrag() {
+              if (backdropRef.current) {
+                const progress = Math.min(Math.max(this.y / 220, 0), 1);
+                backdropRef.current.style.opacity = String(1 - progress * 0.65);
+              }
+            },
+            onDragEnd() {
+              if (this.y > 95) {
+                gsap.to(sheetRef.current, {
+                  y: 260,
+                  opacity: 0,
+                  duration: reduceMotion ? 0 : 0.22,
+                  ease: 'power2.in',
+                  onComplete: () => onCloseRef.current(),
+                });
+                if (backdropRef.current) {
+                  gsap.to(backdropRef.current, { opacity: 0, duration: reduceMotion ? 0 : 0.2 });
+                }
+              } else {
+                gsap.to(sheetRef.current, { y: 0, duration: reduceMotion ? 0 : 0.32, ease: 'back.out(1.4)' });
+                if (backdropRef.current) {
+                  gsap.to(backdropRef.current, { opacity: 1, duration: reduceMotion ? 0 : 0.2 });
+                }
+              }
+            },
+          });
+        }
+      });
+
+      return () => {
+        draggables.forEach((d) => d.kill());
+        mm.revert();
+      };
+    },
+    { scope: backdropRef, dependencies: [] }
+  );
+
   return (
-    <div className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm px-4 pt-[calc(16px_+_env(safe-area-inset-top))] pb-[calc(120px_+_env(safe-area-inset-bottom))] flex items-end justify-center">
-      <div className="w-full max-w-md max-h-full min-h-0 rounded-3xl border border-white/10 bg-[#101719] shadow-2xl overflow-hidden flex flex-col">
-        <div className="shrink-0 px-5 py-4 border-b border-white/10 bg-[#101719]/95 backdrop-blur flex items-start justify-between gap-3">
+    <div ref={backdropRef} className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm px-4 pt-[calc(16px_+_env(safe-area-inset-top))] pb-[calc(120px_+_env(safe-area-inset-bottom))] flex items-end justify-center">
+      <div ref={sheetRef} className="w-full max-w-md max-h-full min-h-0 rounded-3xl border border-white/10 bg-[#101719] shadow-2xl overflow-hidden flex flex-col">
+        <div ref={dragHandleRef} className="shrink-0 px-5 pt-2.5 pb-4 border-b border-white/10 bg-[#101719]/95 backdrop-blur cursor-grab active:cursor-grabbing select-none">
+          <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-white/15" aria-hidden="true" />
+          <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="text-[11px] uppercase tracking-[0.25em] text-primary/80 font-bold">{sourceLabel}</div>
             <h3 className="text-white text-lg font-serif font-bold tracking-wide mt-1">确认后写入生命日志</h3>
@@ -128,6 +211,7 @@ const IntakeConfirmationSheet: React.FC<IntakeConfirmationSheetProps> = ({
           >
             <span className="material-symbols-outlined">close</span>
           </button>
+          </div>
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 space-y-4 scroll-pb-28">
@@ -153,7 +237,7 @@ const IntakeConfirmationSheet: React.FC<IntakeConfirmationSheetProps> = ({
             const citationSummary = candidate.citations.length > 0 ? `${candidate.citations.length}个来源` : '无规则来源';
             const sourceSummary = `${sourceLabelMap[candidate.source]} · ${originLabelMap[candidate.origin] || '来源待确认'}`;
             return (
-              <div key={candidate.draft_id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 sm:p-4 space-y-3.5">
+              <div key={candidate.draft_id} className="intake-candidate-card rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 sm:p-4 space-y-3.5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-white text-base font-serif font-bold tracking-wide leading-snug truncate">

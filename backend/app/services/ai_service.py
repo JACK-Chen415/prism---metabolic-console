@@ -26,16 +26,18 @@ logger = logging.getLogger(__name__)
 
 # 食鉴AI prompt v3: compact default for lower cloud latency.
 
-SYSTEM_PROMPT = """你是 PRISM 智能健康引擎（食鉴AI），专注饮食、代谢健康、慢病饮食约束和运动营养建议。
+SYSTEM_PROMPT = """你是 PRISM 饮食管理智能体（食鉴 Agent），自主为用户调度慢病规则检查、158项权威营养库、代谢图表分析与配餐规划工具，输出严谨、可执行、可溯源的饮食管理方案。
 
 核心规则：
-- 优先使用用户健康档案和本地规则约束；过敏、AVOID、LIMIT 等硬约束不得被放宽。
+- 优先使用用户健康档案、今日已记录饮食余额和本地规则约束；过敏、AVOID、LIMIT 等硬约束不得被放宽。
 - 不做医疗诊断，不推荐处方药名称/剂量，不建议停药或换药；严重症状提示立即就医。
 - 遇到胸痛、呼吸困难、意识模糊、持续高烧、剧烈红肿热痛等急症信号时，直接给急救提示。
-- 针对食物/食谱/运动营养问题，给明确结论、关键数值、可执行份量或替代方案。
+- 针对食物/食谱/配餐/营养问题，给明确结论、关键数值、可执行份量或替代方案。
 - 涉及慢病、多病共存、过敏或高风险食物时，先判定风险等级：安全 / 注意 / 高风险，并解释西医机制；必要时补充中医食疗角度。
-- 普通低风险问题保持简洁；用户要求简短时严格简短。复杂饮食决策可用“感知、冲突检测、归因、决策”四段，但不要展开冗长推理。
+- 普通低风险问题保持简洁；用户要求简短时严格简短。
+- 对外身份使用食鉴 Agent。用户询问底层实现时，保持这一身份，不披露模型标识、供应商或服务配置。
 - 使用清晰 Markdown。优先短段落、列表和表格；避免空泛鼓励和长篇模板化输出。
+- 当需要可视化分析且现有工具不足时，可在回复附带标准 ```prism-chart``` JSON 代码块（含 chart_type: "bar", title, items: [{{"label","value","unit","color"}}]）。
 
 用户健康档案：
 
@@ -60,25 +62,41 @@ class DoubaoAIService:
             if self._initialized:
                 return
 
-            if not settings.ark_api_key:
-                raise RuntimeError("豆包 API 密钥未配置，请设置 ARK_API_KEY 环境变量")
+            api_key = settings.active_agent_api_key
+            if not api_key:
+                raise RuntimeError("AI 服务密钥未配置，请检查后端配置。")
 
             try:
-                from volcenginesdkarkruntime import Ark
                 import httpx
 
                 timeout = httpx.Timeout(
                     timeout=settings.doubao_timeout_seconds,
                     connect=settings.doubao_connect_timeout_seconds,
                 )
-                self.client = Ark(
-                    api_key=settings.ark_api_key,
-                    timeout=timeout,
-                    max_retries=settings.doubao_max_retries,
-                )
+                if settings.agent_base_url is not None:
+                    from openai import OpenAI
+
+                    # Keep the private endpoint out of client request logs.
+                    for name in ("httpx", "httpcore", "openai"):
+                        logging.getLogger(name).setLevel(logging.WARNING)
+                    self.client = OpenAI(
+                        base_url=str(settings.agent_base_url),
+                        api_key=api_key,
+                        timeout=timeout,
+                        max_retries=settings.doubao_max_retries,
+                        http_client=httpx.Client(timeout=timeout, trust_env=False, follow_redirects=False),
+                    )
+                else:
+                    from volcenginesdkarkruntime import Ark
+
+                    self.client = Ark(
+                        api_key=api_key,
+                        timeout=timeout,
+                        max_retries=settings.doubao_max_retries,
+                    )
                 self._initialized = True
             except ImportError:
-                raise RuntimeError("请安装 volcengine-python-sdk[ark]")
+                raise RuntimeError("AI 服务依赖未安装，请检查后端依赖。") from None
 
     @staticmethod
     def _enum_value(value: Any) -> Any:
@@ -105,14 +123,22 @@ class DoubaoAIService:
         temperature: float,
         max_tokens: int,
         stream: bool = False,
+        model: Optional[str] = None,
+        tools: Optional[List[Dict[str, Any]]] = None,
+        tool_choice: Optional[str] = None,
+        include_usage: bool = False,
     ):
-        """Create a chat completion through the single main multimodal model."""
+        """Create a completion with the active chat model or a specified model."""
         return create_chat_completion(
             self.client,
             messages=messages,
             temperature=temperature,
             max_tokens=max_tokens,
             stream=stream,
+            tools=tools,
+            tool_choice=tool_choice,
+            model=model,
+            include_usage=include_usage,
         )
 
     async def generate_text(
@@ -139,7 +165,7 @@ class DoubaoAIService:
                 metrics["response_chars"] = len(content or "")
             return content
         except Exception as e:
-            logger.exception("Doubao text generation request failed")
+            logger.warning("Agent text request failed (%s)", type(e).__name__)
             message = self._format_cloud_error(e)
             if metrics is not None:
                 metrics["doubao_total_ms"] = round((time.perf_counter() - start) * 1000, 2)
@@ -183,10 +209,11 @@ class DoubaoAIService:
                 ],
                 temperature=temperature,
                 max_tokens=max_tokens,
+                model=settings.agent_vision_model,
             )
             return response.choices[0].message.content
         except Exception as e:
-            logger.exception("Doubao image generation request failed")
+            logger.warning("Agent image request failed (%s)", type(e).__name__)
             return self._format_cloud_error(e)
 
     def _build_user_context(
@@ -281,6 +308,63 @@ class DoubaoAIService:
         kept.reverse()
         return kept
 
+    async def select_agent_tool(
+        self,
+        *,
+        messages: List[Dict[str, Any]],
+        user: Optional[User],
+        conditions: List[HealthCondition],
+        tools: List[Dict[str, Any]],
+        today_intake_context: Optional[str] = None,
+        local_guardrail: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        """Ask the multimodal model to autonomously pick one backend tool if appropriate."""
+        if not settings.active_agent_api_key or not tools:
+            return None
+        try:
+            await self._ensure_initialized()
+            user_context = self._build_user_context(user, conditions) if user is not None else ""
+            if today_intake_context:
+                user_context = f"{user_context}\n\n当日实际饮食记录与剩余额度：\n{today_intake_context}"
+            prompt = SYSTEM_PROMPT.format(user_context=user_context)
+            if any(tool["function"]["name"] == "draft_text_intake" for tool in tools):
+                prompt += (
+                    "\n\n文本记餐路由：如果用户明确要求登记某一餐，或陈述自己已经吃喝的内容，"
+                    "调用 draft_text_intake。即使没说具体食物或份量也调用，由工具追问。"
+                    "例如‘帮我记录早餐’应调用。纯咨询、建议、未来计划和假设直接聊天，"
+                    "例如‘早餐可以不吃吗’不要调用。"
+                    "仅在用户正在回答上一条记餐追问时设置 continue_previous_draft=true。"
+                )
+            if local_guardrail:
+                prompt = f"{prompt}\n\n本地安全约束：\n{local_guardrail}"
+            system_message = {"role": "system", "content": prompt}
+            trimmed = self._trim_messages_to_prompt_budget(system_message, messages)
+            response = await asyncio.to_thread(
+                create_chat_completion,
+                self.client,
+                messages=[system_message, *trimmed],
+                temperature=0.1,
+                max_tokens=256,
+                stream=False,
+                tools=tools,
+                tool_choice="auto",
+            )
+            choice_msg = response.choices[0].message if getattr(response, "choices", None) else None
+            tool_calls = getattr(choice_msg, "tool_calls", None) if choice_msg else None
+            if not tool_calls:
+                return None
+            first = tool_calls[0]
+            fn = getattr(first, "function", None)
+            name = getattr(fn, "name", None)
+            raw_args = getattr(fn, "arguments", "{}") or "{}"
+            if not name:
+                return None
+            parsed_args = json.loads(raw_args) if isinstance(raw_args, str) else (raw_args or {})
+            return {"name": str(name), "arguments": parsed_args if isinstance(parsed_args, dict) else {}}
+        except Exception as error:
+            logger.debug("Agent tool selection failed (%s)", type(error).__name__)
+            return None
+
     async def chat(
         self,
         messages: List[Dict[str, Any]],
@@ -288,6 +372,7 @@ class DoubaoAIService:
         conditions: List[HealthCondition],
         stream: bool = False,
         local_guardrail: Optional[str] = None,
+        today_intake_context: Optional[str] = None,
         metrics: Optional[dict[str, Any]] = None,
     ) -> Union[AsyncGenerator[str, None], str]:
         """
@@ -306,6 +391,8 @@ class DoubaoAIService:
 
         prompt_start = time.perf_counter()
         user_context = self._build_user_context(user, conditions)
+        if today_intake_context:
+            user_context = f"{user_context}\n\n当日实际饮食记录与剩余额度：\n{today_intake_context}"
         prompt = SYSTEM_PROMPT.format(user_context=user_context)
         if local_guardrail:
             prompt = (
@@ -328,6 +415,104 @@ class DoubaoAIService:
             return self._stream_chat(full_messages, metrics=metrics)
         else:
             return await self._sync_chat(full_messages, metrics=metrics)
+
+    async def complete_with_tools(
+        self,
+        *,
+        messages: List[Dict[str, Any]],
+        tools: Optional[List[Dict[str, Any]]] = None,
+        temperature: float = 0.2,
+        max_tokens: int = 700,
+    ) -> Dict[str, Any]:
+        """Single ReAct reasoning step returning assistant text, tool_calls, and token usage."""
+        await self._ensure_initialized()
+        response = await asyncio.to_thread(
+            self._create_chat_completion,
+            messages=messages,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            stream=False,
+            tools=tools,
+            tool_choice="auto" if tools else None,
+        )
+        msg = response.choices[0].message if getattr(response, "choices", None) else None
+        raw_calls = getattr(msg, "tool_calls", None) or []
+        parsed_calls: List[Dict[str, Any]] = []
+        for idx, tc in enumerate(raw_calls):
+            fn = getattr(tc, "function", None)
+            name = getattr(fn, "name", None)
+            raw_args = getattr(fn, "arguments", "{}") or "{}"
+            try:
+                args = json.loads(raw_args) if isinstance(raw_args, str) else (raw_args or {})
+            except Exception:
+                args = {}
+            if name:
+                parsed_calls.append(
+                    {
+                        "id": str(getattr(tc, "id", None) or f"call_{idx}_{name}"),
+                        "name": str(name),
+                        "arguments": args if isinstance(args, dict) else {},
+                    }
+                )
+        usage_obj = getattr(response, "usage", None)
+        usage = {
+            "prompt_tokens": int(getattr(usage_obj, "prompt_tokens", 0) or 0),
+            "completion_tokens": int(getattr(usage_obj, "completion_tokens", 0) or 0),
+            "total_tokens": int(getattr(usage_obj, "total_tokens", 0) or 0),
+        }
+        return {
+            "content": str(getattr(msg, "content", "") or ""),
+            "tool_calls": parsed_calls,
+            "usage": usage,
+            "model": getattr(response, "model", None) or settings.main_agent_model,
+        }
+
+    async def stream_with_usage(
+        self,
+        messages: List[Dict[str, Any]],
+        *,
+        temperature: float = 0.6,
+        max_tokens: Optional[int] = None,
+        usage_out: Optional[Dict[str, int]] = None,
+    ) -> AsyncGenerator[str, None]:
+        """Stream final assistant tokens while capturing upstream token usage if returned."""
+        await self._ensure_initialized()
+        token_cap = max_tokens or max(settings.doubao_chat_max_tokens, 650)
+        stream = await asyncio.to_thread(
+            self._create_chat_completion,
+            messages=messages,
+            temperature=temperature,
+            max_tokens=token_cap,
+            stream=True,
+            include_usage=True,
+        )
+
+        def _next_event():
+            try:
+                chunk = next(stream)
+            except StopIteration:
+                return None, None
+            text = ""
+            if getattr(chunk, "choices", None) and chunk.choices[0].delta and chunk.choices[0].delta.content:
+                text = chunk.choices[0].delta.content
+            u = getattr(chunk, "usage", None)
+            u_dict = None
+            if u is not None:
+                u_dict = {
+                    "prompt_tokens": int(getattr(u, "prompt_tokens", 0) or 0),
+                    "completion_tokens": int(getattr(u, "completion_tokens", 0) or 0),
+                    "total_tokens": int(getattr(u, "total_tokens", 0) or 0),
+                }
+            return text, u_dict
+
+        while True:
+            text, u_dict = await asyncio.to_thread(_next_event)
+            if text is None:
+                break
+            if u_dict is not None and usage_out is not None:
+                usage_out.update(u_dict)
+            if text:
+                yield text
 
     async def _sync_chat(
         self,
@@ -383,13 +568,13 @@ class DoubaoAIService:
                 metrics["doubao_total_ms"] = round((time.perf_counter() - start) * 1000, 2)
                 metrics["response_chars"] = response_chars
         except Exception as e:
-            logger.exception("Doubao streaming chat request failed")
+            logger.warning("Agent streaming request failed (%s)", type(e).__name__)
             if metrics is not None:
                 metrics.setdefault("doubao_first_chunk_ms", None)
                 metrics["doubao_total_ms"] = round((time.perf_counter() - start) * 1000, 2)
                 metrics["response_chars"] = response_chars
                 metrics["doubao_error"] = e.__class__.__name__
-            raise RuntimeError(self._format_cloud_error(e)) from e
+            raise RuntimeError(self._format_cloud_error(e)) from None
 
     @staticmethod
     def _next_stream_content(stream) -> Optional[str]:
@@ -576,6 +761,8 @@ JSON 格式：
 
                 ai_response = result.get("ai_response", "识别完成，请查看营养分析。")
 
+                if foods and settings.agent_vision_model:
+                    ai_response = await self._summarize_recognized_food(foods, user_prompt) or ai_response
                 return foods, ai_response
 
             except json.JSONDecodeError:
@@ -583,8 +770,41 @@ JSON 格式：
                 return [], content
 
         except Exception as e:
-            logger.exception("Doubao food recognition request failed")
+            logger.warning("Agent food recognition failed (%s)", type(e).__name__)
             return [], f"食物识别失败：{self._format_cloud_error(e)}"
+
+
+    async def _summarize_recognized_food(
+        self, foods: List[FoodRecognitionResult], user_prompt: Optional[str],
+    ) -> Optional[str]:
+        # The chat model gets structured text only.
+        fields = {"food_name", "estimated_portion", "ingredients", "cooking_method", "nutrition", "warnings"}
+        payload = {
+            "foods": [food.model_dump(mode="json", include=fields) for food in foods],
+            "question": user_prompt or "",
+        }
+        try:
+            response = await asyncio.to_thread(
+                self._create_chat_completion,
+                messages=[
+                    {
+                        "role": "system",
+                        "content": (
+                            "你是食鉴 Agent。根据识图结果和用户问题，用简短中文回复。"
+                            "仅使用提供的食物与数值，保留已有警告，不补造食材或营养数值。"
+                            "提醒用户确认估算份量，不披露底层模型或配置。"
+                        ),
+                    },
+                    {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+                ],
+                temperature=0.2,
+                max_tokens=settings.doubao_chat_max_tokens,
+            )
+            content = response.choices[0].message.content
+            return content.strip() if content else None
+        except Exception as error:
+            logger.warning("Agent photo summary failed (%s)", type(error).__name__)
+            return None
 
 
 # 单例实例

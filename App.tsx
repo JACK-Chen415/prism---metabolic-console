@@ -20,6 +20,8 @@ import { SPLASH_DURATION_MS, VIEW_TRANSITION_MS } from './constants/app';
 import { useNavigation } from './hooks/useNavigation';
 import { useAppData } from './hooks/useAppData';
 
+import { gsap, useGSAP } from './utils/gsap';
+
 const SMART_INSIGHT_ATTRIBUTION_PREFIX = 'smart-insights:';
 
 function isSmartInsightWarning(message: AppMessage): boolean {
@@ -47,11 +49,49 @@ const SmartInsightWarningPopup: React.FC<SmartInsightWarningPopupProps> = ({
   onDismiss,
   onViewInsights,
 }) => {
+  const popupRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
+  const iconRef = useRef<HTMLSpanElement>(null);
+
+  useGSAP(
+    () => {
+      if (!message) return;
+      const mm = gsap.matchMedia();
+      mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, (context) => {
+        if (context.conditions?.reduceMotion) return;
+        const tl = gsap.timeline();
+        if (backdropRef.current) {
+          tl.fromTo(backdropRef.current, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'power1.out' }, 0);
+        }
+        if (dialogRef.current) {
+          tl.fromTo(
+            dialogRef.current,
+            { y: 26, scale: 0.96, opacity: 0 },
+            { y: 0, scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(1.35)', clearProps: 'transform,opacity' },
+            0.03
+          );
+        }
+        if (iconRef.current) {
+          tl.fromTo(
+            iconRef.current,
+            { rotation: 0 },
+            { rotation: 12, duration: 0.55, ease: 'prismAlertWiggle', clearProps: 'transform' },
+            0.18
+          );
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: popupRef, dependencies: [message?.id] }
+  );
+
   if (!message) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center px-4 pb-5 pt-10 sm:items-center sm:pb-10">
+    <div ref={popupRef} className="fixed inset-0 z-50 flex items-end justify-center px-4 pb-5 pt-10 sm:items-center sm:pb-10">
       <button
+        ref={backdropRef}
         type="button"
         aria-label="关闭智能预警"
         className="absolute inset-0 w-full h-full bg-black/55 backdrop-blur-[2px]"
@@ -59,6 +99,7 @@ const SmartInsightWarningPopup: React.FC<SmartInsightWarningPopupProps> = ({
       />
 
       <section
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="smart-insight-warning-title"
@@ -70,7 +111,7 @@ const SmartInsightWarningPopup: React.FC<SmartInsightWarningPopupProps> = ({
         <div className="relative p-5">
           <div className="flex items-start gap-3">
             <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#fa5c38]/25 bg-[#fa5c38]/10">
-              <span className="material-symbols-outlined icon-filled text-[#fa5c38]">notifications_active</span>
+              <span ref={iconRef} className="material-symbols-outlined icon-filled text-[#fa5c38]">notifications_active</span>
             </div>
 
             <div className="min-w-0 flex-1">
@@ -322,6 +363,11 @@ const App: React.FC = () => {
           onMealLogged={(recordDate) => refreshAfterMealChange(recordDate || getLocalDateString())}
           pendingIntakeSession={pendingIntakeSession}
           onPendingIntakeSessionChange={setPendingIntakeSession}
+          meals={meals}
+          dailyTargets={dailyTargets}
+          medicalConditions={medicalConditions}
+          appMessages={appMessages}
+          onAgentMutated={() => void loadUserData()}
         />
       )}
 

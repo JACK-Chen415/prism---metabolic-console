@@ -10,7 +10,7 @@ import os
 
 from app.core.config import settings
 from app.core.database import init_db, close_db
-from app.api.routes import auth, meals, chat, conditions, messages, knowledge, intake, insights
+from app.api.routes import auth, meals, chat, conditions, messages, knowledge, intake, insights, agent
 
 
 @asynccontextmanager
@@ -40,7 +40,7 @@ app = FastAPI(
 
 - **用户认证** - 注册、登录、Token 管理
 - **饮食记录** - 记录每日饮食，支持离线同步
-- **AI 对话** - 基于豆包大模型的健康顾问
+- **AI 对话** - 食鉴 Agent 饮食顾问
 - **食物识别** - AI 视觉识别食物及营养成分
 - **健康档案** - 管理慢性病、过敏史
 - **消息通知** - 健康预警、建议推送
@@ -73,6 +73,7 @@ app.include_router(messages.router, prefix="/api")
 app.include_router(knowledge.router, prefix="/api")
 app.include_router(intake.router, prefix="/api")
 app.include_router(insights.router, prefix="/api")
+app.include_router(agent.router, prefix="/api")
 
 
 @app.get("/api/health")

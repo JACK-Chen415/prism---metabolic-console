@@ -13,8 +13,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "dexie": "^4.0.8",
     "dompurify": "^3.5.1",
+    "gsap": "^3.15.1",
     "marked": "^17.0.1",
     "material-symbols": "^0.40.2",
     "react": "^19.2.4",

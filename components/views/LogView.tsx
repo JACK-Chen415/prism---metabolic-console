@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { UserProfile, Meal, FoodCategory, DailyTargets, MealUpdateInput } from '../../types';
 import { HEALTH_TIPS } from '../../data/healthTips';
 import { formatChineseDate, getLocalDateString } from '../../services/date';
 import { estimateMealNutrition } from '../../services/mealEstimation';
+import { Flip, gsap, useGSAP } from '../../utils/gsap';
 
 interface LogViewProps {
   userProfile: UserProfile;
@@ -172,7 +173,227 @@ const LogView: React.FC<LogViewProps> = ({
       ? `${isViewingToday ? '今日' : '所选日期'}热量摄入已超过推荐目标。${targetExplanation}`
       : targetExplanation;
 
+  const logRootRef = useRef<HTMLDivElement>(null);
+  const logBodyRef = useRef<HTMLDivElement>(null);
+  const progressFillRef = useRef<HTMLDivElement>(null);
+  const totalCalRef = useRef<HTMLSpanElement>(null);
+  const remainCalRef = useRef<HTMLSpanElement>(null);
+  const addModalBackdropRef = useRef<HTMLDivElement>(null);
+  const addModalPanelRef = useRef<HTMLDivElement>(null);
+  const editModalBackdropRef = useRef<HTMLDivElement>(null);
+  const editModalPanelRef = useRef<HTMLDivElement>(null);
+  const deleteModalBackdropRef = useRef<HTMLDivElement>(null);
+  const deleteModalPanelRef = useRef<HTMLDivElement>(null);
+
+  const dateDirRef = useRef(0);
+  const reduceMotionRef = useRef(false);
+  const mealFlipStateRef = useRef<Flip.FlipState | null>(null);
+  const prevTotalsRef = useRef({ total: 0, remain: 0, progress: 0 });
+  const prevDateRef = useRef(currentDate);
+  const mealIdsKey = meals.map((m) => m.id).join('|');
+
+  const captureMealFlip = () => {
+    if (!logRootRef.current || reduceMotionRef.current) return;
+    const cards = logRootRef.current.querySelectorAll('[data-meal-card]');
+    if (cards.length > 0) {
+      mealFlipStateRef.current = Flip.getState(cards);
+    }
+  };
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, (context) => {
+        const reduceMotion = Boolean(context.conditions?.reduceMotion);
+        reduceMotionRef.current = reduceMotion;
+        if (reduceMotion) return;
+
+        const vitals = logRootRef.current?.querySelectorAll('.log-vital-card');
+        const macros = logRootRef.current?.querySelectorAll('.log-macro-pill');
+        if (vitals && vitals.length > 0) {
+          gsap.fromTo(
+            vitals,
+            { y: 10, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.34, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity' }
+          );
+        }
+        if (macros && macros.length > 0) {
+          gsap.fromTo(
+            macros,
+            { y: 8, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.3, stagger: 0.04, delay: 0.1, ease: 'power2.out', clearProps: 'transform,opacity' }
+          );
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: logRootRef }
+  );
+
+  useGSAP(
+    () => {
+      if (prevDateRef.current === currentDate) return;
+      prevDateRef.current = currentDate;
+      const dir = dateDirRef.current || 1;
+      const mm = gsap.matchMedia();
+      mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, (context) => {
+        if (context.conditions?.reduceMotion || !logBodyRef.current) return;
+        gsap.fromTo(
+          logBodyRef.current,
+          { x: dir * 18, opacity: 0.4 },
+          { x: 0, opacity: 1, duration: 0.28, ease: 'power2.out', clearProps: 'transform,opacity' }
+        );
+      });
+      return () => mm.revert();
+    },
+    { scope: logRootRef, dependencies: [currentDate] }
+  );
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, (context) => {
+        const reduceMotion = Boolean(context.conditions?.reduceMotion);
+        const prev = prevTotalsRef.current;
+
+        if (reduceMotion) {
+          if (progressFillRef.current) {
+            gsap.set(progressFillRef.current, { scaleX: progress / 100, transformOrigin: 'left center' });
+          }
+          if (totalCalRef.current) totalCalRef.current.textContent = String(Math.round(totalCalories));
+          if (remainCalRef.current) {
+            remainCalRef.current.textContent = targetCalories > 0 ? String(Math.round(remainingCalories)) : '--';
+          }
+        } else {
+          if (progressFillRef.current) {
+            gsap.fromTo(
+              progressFillRef.current,
+              { scaleX: prev.progress / 100, transformOrigin: 'left center' },
+              { scaleX: progress / 100, transformOrigin: 'left center', duration: 0.65, ease: 'power3.out' }
+            );
+          }
+          const counter = { total: prev.total, remain: prev.remain };
+          gsap.to(counter, {
+            total: totalCalories,
+            remain: remainingCalories,
+            duration: 0.65,
+            ease: 'power2.out',
+            onUpdate: () => {
+              if (totalCalRef.current) totalCalRef.current.textContent = String(Math.round(counter.total));
+              if (remainCalRef.current) {
+                remainCalRef.current.textContent = targetCalories > 0 ? String(Math.round(counter.remain)) : '--';
+              }
+            },
+          });
+        }
+
+        prevTotalsRef.current = { total: totalCalories, remain: remainingCalories, progress };
+      });
+      return () => mm.revert();
+    },
+    { scope: logRootRef, dependencies: [totalCalories, remainingCalories, progress, targetCalories] }
+  );
+
+  useLayoutEffect(() => {
+    const state = mealFlipStateRef.current;
+    mealFlipStateRef.current = null;
+    if (!state || !logRootRef.current || reduceMotionRef.current) return;
+    const cards = logRootRef.current.querySelectorAll('[data-meal-card]');
+    if (cards.length === 0) return;
+
+    const ctx = gsap.context(() => {
+      Flip.from(state, {
+        targets: cards,
+        duration: 0.36,
+        ease: 'power2.out',
+        simple: true,
+        clearProps: 'transform',
+        onEnter: (elements) =>
+          gsap.fromTo(
+            elements,
+            { opacity: 0, y: 12, scale: 0.97 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: 'power2.out', clearProps: 'transform,opacity' }
+          ),
+      });
+    }, logRootRef);
+
+    return () => ctx.revert();
+  }, [mealIdsKey]);
+
+  useGSAP(
+    () => {
+      if (!isAdding) return;
+      const mm = gsap.matchMedia();
+      mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, (context) => {
+        if (context.conditions?.reduceMotion) return;
+        const tl = gsap.timeline();
+        if (addModalBackdropRef.current) {
+          tl.fromTo(addModalBackdropRef.current, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'power1.out' }, 0);
+        }
+        if (addModalPanelRef.current) {
+          tl.fromTo(
+            addModalPanelRef.current,
+            { y: 22, scale: 0.96, opacity: 0 },
+            { y: 0, scale: 1, opacity: 1, duration: 0.32, ease: 'back.out(1.3)', clearProps: 'transform,opacity' },
+            0.02
+          );
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: logRootRef, dependencies: [isAdding] }
+  );
+
+  useGSAP(
+    () => {
+      if (!editingMeal || !editInput) return;
+      const mm = gsap.matchMedia();
+      mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, (context) => {
+        if (context.conditions?.reduceMotion) return;
+        const tl = gsap.timeline();
+        if (editModalBackdropRef.current) {
+          tl.fromTo(editModalBackdropRef.current, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'power1.out' }, 0);
+        }
+        if (editModalPanelRef.current) {
+          tl.fromTo(
+            editModalPanelRef.current,
+            { y: 22, scale: 0.96, opacity: 0 },
+            { y: 0, scale: 1, opacity: 1, duration: 0.32, ease: 'back.out(1.3)', clearProps: 'transform,opacity' },
+            0.02
+          );
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: logRootRef, dependencies: [editingMeal?.id] }
+  );
+
+  useGSAP(
+    () => {
+      if (!deletingMeal) return;
+      const mm = gsap.matchMedia();
+      mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, (context) => {
+        if (context.conditions?.reduceMotion) return;
+        const tl = gsap.timeline();
+        if (deleteModalBackdropRef.current) {
+          tl.fromTo(deleteModalBackdropRef.current, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'power1.out' }, 0);
+        }
+        if (deleteModalPanelRef.current) {
+          tl.fromTo(
+            deleteModalPanelRef.current,
+            { y: 22, scale: 0.96, opacity: 0 },
+            { y: 0, scale: 1, opacity: 1, duration: 0.32, ease: 'back.out(1.3)', clearProps: 'transform,opacity' },
+            0.02
+          );
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: logRootRef, dependencies: [deletingMeal?.id] }
+  );
+
   const changeDate = async (nextDate: string) => {
+    dateDirRef.current = nextDate < currentDate ? -1 : 1;
     setIsChangingDate(true);
     setActionError(null);
     try {
@@ -187,6 +408,7 @@ const LogView: React.FC<LogViewProps> = ({
   const addMeal = async () => {
     if (!mealInput.name.trim() || isSavingAdd) return;
     const estimated = estimateMealNutrition(mealInput);
+    captureMealFlip();
 
     const newClientId = crypto.randomUUID();
     setIsSavingAdd(true);
@@ -273,6 +495,7 @@ const LogView: React.FC<LogViewProps> = ({
 
   const confirmDeleteMeal = async () => {
     if (!deletingMeal) return;
+    captureMealFlip();
 
     setIsDeleting(true);
     setActionError(null);
@@ -288,7 +511,7 @@ const LogView: React.FC<LogViewProps> = ({
   };
 
   return (
-    <div className="flex flex-col w-full pb-28 relative">
+    <div ref={logRootRef} className="flex flex-col w-full pb-28 relative">
       <div className="sticky top-0 z-20 bg-background-dark/90 backdrop-blur-md px-4 pt-3 pb-3 border-b border-white/5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -339,7 +562,7 @@ const LogView: React.FC<LogViewProps> = ({
         </div>
       </div>
 
-      <div className="p-4 pt-6">
+      <div ref={logBodyRef} className="p-4 pt-6">
         {(feedbackMessage || actionError) && (
           <div className={`mb-4 rounded-xl border px-3 py-2 text-xs font-serif font-bold tracking-wide ${
             actionError
@@ -379,7 +602,7 @@ const LogView: React.FC<LogViewProps> = ({
           <h3 className="text-white tracking-wide text-lg font-bold leading-tight px-2 pb-3 pt-2 font-serif">基础体征</h3>
           <div className="grid grid-cols-2 gap-3">
             {/* BMI Card */}
-            <div className="flex flex-col justify-between gap-3 rounded-2xl p-4 bg-surface-dark shadow-sm border border-white/5">
+            <div className="log-vital-card flex flex-col justify-between gap-3 rounded-2xl p-4 bg-surface-dark shadow-sm border border-white/5">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2">
                   <span className="material-symbols-outlined text-primary text-[20px]">accessibility_new</span>
@@ -401,7 +624,7 @@ const LogView: React.FC<LogViewProps> = ({
             </div>
             
             {/* BMR returned by backend target service */}
-            <div className="flex flex-col justify-between gap-3 rounded-2xl p-4 bg-surface-dark shadow-sm border border-white/5">
+            <div className="log-vital-card flex flex-col justify-between gap-3 rounded-2xl p-4 bg-surface-dark shadow-sm border border-white/5">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2">
                   <span className="material-symbols-outlined text-primary text-[20px]">local_fire_department</span>
@@ -446,7 +669,7 @@ const LogView: React.FC<LogViewProps> = ({
                              <span className="text-slate-500">目标 {targetCalories > 0 ? targetCalories : '--'}</span>
                          </p>
                          <div className="flex items-baseline gap-2">
-                             <span className={`text-[2.75rem] leading-none font-serif font-bold tracking-wide sm:text-4xl ${targetCalories > 0 && totalCalories > targetCalories ? 'text-ochre' : 'text-white'}`}>
+                             <span ref={totalCalRef} className={`text-[2.75rem] leading-none font-serif font-bold tracking-wide tabular-nums sm:text-4xl ${targetCalories > 0 && totalCalories > targetCalories ? 'text-ochre' : 'text-white'}`}>
                                 {totalCalories}
                              </span>
                              <span className="text-xs text-slate-500 font-bold font-serif tracking-wide">kcal</span>
@@ -454,7 +677,7 @@ const LogView: React.FC<LogViewProps> = ({
                      </div>
                      <div className="justify-self-start rounded-xl border border-white/5 bg-black/20 px-3 py-2 text-left sm:justify-self-end sm:border-0 sm:bg-transparent sm:p-0 sm:text-right">
                          <p className="text-[10px] text-slate-500 mb-1 font-serif font-bold tracking-wide sm:text-xs">剩余额度</p>
-                         <span className={`text-lg font-serif font-bold tracking-wide sm:text-xl ${remainingCalories > 0 ? 'text-emerald-500' : 'text-ochre'}`}>
+                         <span ref={remainCalRef} className={`text-lg font-serif font-bold tracking-wide tabular-nums sm:text-xl ${remainingCalories > 0 ? 'text-emerald-500' : 'text-ochre'}`}>
                              {targetCalories > 0 ? remainingCalories : '--'}
                          </span>
                      </div>
@@ -463,8 +686,9 @@ const LogView: React.FC<LogViewProps> = ({
                  {/* Progress Bar */}
                  <div className="h-2.5 w-full bg-black/40 rounded-full overflow-hidden mb-4 border border-white/5 relative z-10">
                      <div 
-                        className={`h-full rounded-full transition-all duration-1000 ease-out relative ${targetCalories > 0 && totalCalories > targetCalories ? 'bg-gradient-to-r from-ochre to-red-400' : 'bg-gradient-to-r from-emerald-500 to-primary'}`} 
-                        style={{ width: `${progress}%` }}
+                        ref={progressFillRef}
+                        className={`h-full w-full rounded-full relative ${targetCalories > 0 && totalCalories > targetCalories ? 'bg-gradient-to-r from-ochre to-red-400' : 'bg-gradient-to-r from-emerald-500 to-primary'}`} 
+                        style={{ transform: `scaleX(${progress / 100})`, transformOrigin: 'left center' }}
                      >
                          <div className="absolute inset-0 bg-white/20 animate-[pulse_2s_infinite]"></div>
                      </div>
@@ -478,7 +702,7 @@ const LogView: React.FC<LogViewProps> = ({
                      ['碳水', `${Math.round(totalCarbs * 10) / 10}g`],
                      ['脂肪', `${Math.round(totalFat * 10) / 10}g`],
                    ].map(([label, value]) => (
-                     <div key={label} className="min-w-0 rounded-lg border border-white/5 bg-black/20 px-1.5 py-2 text-center sm:rounded-xl sm:px-2">
+                     <div key={label} className="log-macro-pill min-w-0 rounded-lg border border-white/5 bg-black/20 px-1.5 py-2 text-center sm:rounded-xl sm:px-2">
                        <p className="text-[10px] leading-none text-slate-500 font-serif font-bold tracking-wide">{label}</p>
                        <p className="mt-1.5 truncate text-[11px] leading-none text-slate-200 font-serif font-bold tracking-wide">{value}</p>
                      </div>
@@ -516,7 +740,7 @@ const LogView: React.FC<LogViewProps> = ({
                       meal.fiber !== undefined ? `纤维 ${meal.fiber}g` : null,
                     ].filter((item): item is string => Boolean(item));
                     return (
-                        <div key={meal.id} className="group flex flex-col p-4 rounded-xl bg-surface-dark border border-white/5 hover:border-white/10 transition-colors gap-3">
+                        <div key={meal.id} data-meal-card data-flip-id={meal.id} className="group flex flex-col p-4 rounded-xl bg-surface-dark border border-white/5 hover:border-white/10 transition-colors gap-3">
                             <div className="flex items-start justify-between gap-3">
                                 <div className="flex items-start gap-3 min-w-0 flex-1">
                                     <div className={`w-11 h-11 shrink-0 rounded-xl bg-white/5 flex items-center justify-center border border-white/5 group-hover:scale-105 transition-transform ${categoryConfig.color}`}>
@@ -629,8 +853,8 @@ const LogView: React.FC<LogViewProps> = ({
 
       {/* Add Meal Modal */}
       {isAdding && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-              <div className="bg-[#131b1d] border border-white/10 w-full max-w-xs rounded-2xl p-5 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+          <div ref={addModalBackdropRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+              <div ref={addModalPanelRef} className="bg-[#131b1d] border border-white/10 w-full max-w-xs rounded-2xl p-5 shadow-2xl relative max-h-[90vh] overflow-y-auto">
                   <button 
                       onClick={() => setIsAdding(false)}
                       className="absolute top-4 right-4 text-white/40 hover:text-white transition-colors"
@@ -733,8 +957,8 @@ const LogView: React.FC<LogViewProps> = ({
 
       {/* Edit Meal Modal */}
       {editingMeal && editInput && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-              <div className="bg-[#131b1d] border border-white/10 w-full max-w-sm rounded-2xl p-5 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+          <div ref={editModalBackdropRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+              <div ref={editModalPanelRef} className="bg-[#131b1d] border border-white/10 w-full max-w-sm rounded-2xl p-5 shadow-2xl relative max-h-[90vh] overflow-y-auto">
                   <button
                       onClick={closeEditMeal}
                       disabled={isSavingEdit}
@@ -860,8 +1084,8 @@ const LogView: React.FC<LogViewProps> = ({
 
       {/* Delete Meal Confirm Modal */}
       {deletingMeal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-              <div className="bg-[#131b1d] border border-white/10 w-full max-w-xs rounded-2xl p-5 shadow-2xl relative">
+          <div ref={deleteModalBackdropRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+              <div ref={deleteModalPanelRef} className="bg-[#131b1d] border border-white/10 w-full max-w-xs rounded-2xl p-5 shadow-2xl relative">
                   <h3 className="text-white font-serif tracking-wide text-lg font-bold mb-3 text-center">删除餐食记录</h3>
                   {actionError ? (
                     <p className="text-xs text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg p-2 mb-4 font-serif tracking-wide">

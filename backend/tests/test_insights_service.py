@@ -89,8 +89,8 @@ def test_missing_lunch_detected_only_inside_default_window() -> None:
     assert [candidate.category for candidate in candidates] == [InsightCategory.MISSING_MEAL]
     assert candidates[0].meal_type == MealType.LUNCH
     assert candidates[0].severity == InsightSeverity.ADVICE
-    assert "Log lunch" in candidates[0].title
-    assert "Add it now" in candidates[0].message
+    assert "记得在 14:00 前记录午餐" in candidates[0].title
+    assert "及时记录" in candidates[0].message
     assert candidates[0].signals["window_start"] == "12:00"
     assert candidates[0].signals["window_end"] == "14:00"
 
@@ -162,14 +162,14 @@ def test_calorie_high_and_low_use_meal_type_bands_from_daily_target() -> None:
 
     assert f"{TARGET_DATE}:calories:breakfast_low" in calorie_candidates
     assert calorie_candidates[f"{TARGET_DATE}:calories:breakfast_low"].severity == InsightSeverity.ADVICE
-    assert "Round out this breakfast" in calorie_candidates[f"{TARGET_DATE}:calories:breakfast_low"].title
-    assert "add a balanced side" in calorie_candidates[f"{TARGET_DATE}:calories:breakfast_low"].message
+    assert "本顿早餐热量偏少" in calorie_candidates[f"{TARGET_DATE}:calories:breakfast_low"].title
+    assert "优质蛋白" in calorie_candidates[f"{TARGET_DATE}:calories:breakfast_low"].message
     assert calorie_candidates[f"{TARGET_DATE}:calories:breakfast_low"].signals["band_min"] == 400
 
     assert f"{TARGET_DATE}:calories:lunch_high" in calorie_candidates
     assert calorie_candidates[f"{TARGET_DATE}:calories:lunch_high"].severity == InsightSeverity.WARNING
-    assert "Scale back this lunch" in calorie_candidates[f"{TARGET_DATE}:calories:lunch_high"].title
-    assert "trim one calorie-dense item" in calorie_candidates[f"{TARGET_DATE}:calories:lunch_high"].message
+    assert "本顿午餐热量偏高" in calorie_candidates[f"{TARGET_DATE}:calories:lunch_high"].title
+    assert "减少一道高热量菜品" in calorie_candidates[f"{TARGET_DATE}:calories:lunch_high"].message
     assert calorie_candidates[f"{TARGET_DATE}:calories:lunch_high"].signals["band_max"] == 800
 
 
@@ -187,8 +187,8 @@ def test_sodium_excess_uses_daily_limit() -> None:
 
     assert len(sodium) == 1
     assert sodium[0].severity == InsightSeverity.WARNING
-    assert "Lower sodium for the rest of today" in sodium[0].title
-    assert "choose lower-sodium foods" in sodium[0].message
+    assert "今日钠摄入已超上限" in sodium[0].title
+    assert "清淡低钠菜品" in sodium[0].message
     assert sodium[0].signals == {"sodium_mg": 2600, "limit_mg": 2300}
 
 
@@ -222,8 +222,8 @@ def test_purine_excess_only_emits_for_active_gout_target_users() -> None:
     purine = [candidate for candidate in with_gout if candidate.category == InsightCategory.PURINE]
 
     assert len(purine) == 1
-    assert "lower purine" in purine[0].title
-    assert "avoid more high-purine choices" in purine[0].message
+    assert "嘌呤摄入偏高" in purine[0].title
+    assert "避免啤酒、动物内脏" in purine[0].message
     assert purine[0].signals == {"purine_mg": 360, "limit_mg": 300}
     assert not [candidate for candidate in without_gout if candidate.category == InsightCategory.PURINE]
 
@@ -246,8 +246,8 @@ def test_macro_imbalance_emits_strongest_ratio_when_macro_data_is_present() -> N
 
     assert len(macro) == 1
     assert macro[0].meal_type == MealType.LUNCH
-    assert "Add more protein" in macro[0].title
-    assert "lean protein" in macro[0].message
+    assert "碳水偏高，建议增加蛋白质" in macro[0].title
+    assert "碳水化合物占比偏高" in macro[0].message
     assert macro[0].signals["imbalance"] == "carb_heavy"
     assert macro[0].signals["carbs_ratio"] > 0.65
 
@@ -275,8 +275,8 @@ def test_low_fiber_heuristic_only_runs_when_fiber_data_exists() -> None:
 
     assert len(fiber) == 1
     assert fiber[0].severity == InsightSeverity.ADVICE
-    assert "Add more fiber" in fiber[0].title
-    assert "vegetables, beans, fruit, or whole grains" in fiber[0].message
+    assert "膳食纤维偏少" in fiber[0].title
+    assert "绿叶蔬菜、豆类、水果或全谷物" in fiber[0].message
     assert fiber[0].signals["fiber_g"] == 1.2
     assert not [candidate for candidate in without_fiber_data if candidate.category == InsightCategory.FIBER]
 
@@ -375,9 +375,9 @@ def test_knowledge_cautions_are_aggregated_by_meal_with_highest_severity() -> No
 
     assert len(cautions) == 1
     assert cautions[0].severity == InsightSeverity.CRITICAL
-    assert "Remove flagged items" in cautions[0].title
-    assert "Check shrimp, beer" in cautions[0].message
-    assert "avoid the flagged items" in cautions[0].message
+    assert "含需规避食物" in cautions[0].title
+    assert "请关注本顿午餐中的「shrimp、beer」" in cautions[0].message
+    assert "建议避开标记食物并更换更安全的替代食材" in cautions[0].message
     assert cautions[0].meal_ids == ["m1", "m2"]
     assert cautions[0].signals["foods"] == ["shrimp", "beer"]
     assert cautions[0].signals["hard_blocks"] == ["allergy: shrimp"]
@@ -462,6 +462,6 @@ def test_positive_feedback_only_when_no_stronger_candidate_exists() -> None:
 
     assert [candidate.category for candidate in positive] == [InsightCategory.POSITIVE_FEEDBACK]
     assert positive[0].severity == InsightSeverity.POSITIVE
-    assert "Keep this meal pattern going" in positive[0].title
-    assert "Repeat similar portions" in positive[0].message
+    assert "今日饮食结构良好，继续保持" in positive[0].title
+    assert "营养控制较稳健" in positive[0].message
     assert not [candidate for candidate in warning if candidate.category == InsightCategory.POSITIVE_FEEDBACK]

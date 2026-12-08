@@ -4,7 +4,10 @@
 """
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Optional
+
+from pydantic import AnyHttpUrl, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,10 +15,11 @@ class Settings(BaseSettings):
     """应用全局配置"""
     
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(".env", Path(__file__).resolve().parents[2] / ".runtime" / ".env.agent.local"),
         env_file_encoding="utf-8",
         case_sensitive=False,
-        extra="ignore"
+        extra="ignore",
+        hide_input_in_errors=True,
     )
     
     # 应用基本信息
@@ -37,7 +41,14 @@ class Settings(BaseSettings):
     jwt_access_token_expire_minutes: int = 30
     jwt_refresh_token_expire_days: int = 7
     
-    # 豆包 AI 配置 (Volcengine ARK)
+    # Optional OpenAI-compatible backend for the local Agent.
+    agent_api_key: Optional[SecretStr] = None
+    agent_base_url: Optional[AnyHttpUrl] = Field(default=None, repr=False)
+    agent_model: Optional[str] = None
+    agent_vision_model: Optional[str] = None
+    agent_chat_disable_thinking: bool = False
+
+    # Legacy Volcengine ARK settings.
     ark_api_key: Optional[str] = None  # ARK API Key
     doubao_model: Optional[str] = None  # 主多模态模型 endpoint/model
     doubao_endpoint_id: Optional[str] = None  # Deprecated: use DOUBAO_MODEL
@@ -52,6 +63,7 @@ class Settings(BaseSettings):
     chat_history_limit: int = 6
     chat_history_message_max_chars: int = 600
     chat_prompt_max_chars: int = 3500
+    chat_context_budget_tokens: int = 8000
     
     # 文件存储配置
     upload_dir: str = "./uploads"
@@ -75,6 +87,29 @@ class Settings(BaseSettings):
         "http://127.0.0.1:3005",
         "https://prism-metabolic-console.vercel.app"
     ]
+
+    @model_validator(mode="after")
+    def require_complete_agent_config(self):
+        configured = (
+            bool(self.agent_api_key and self.agent_api_key.get_secret_value().strip()),
+            self.agent_base_url is not None,
+            bool(self.agent_model and self.agent_model.strip()),
+        )
+        if (any(configured) or self.agent_vision_model or self.agent_chat_disable_thinking) and not all(configured):
+            raise ValueError("请同时配置 AGENT_API_KEY、AGENT_BASE_URL 和 AGENT_MODEL")
+        return self
+
+    @property
+    def active_agent_api_key(self) -> Optional[str]:
+        if self.agent_base_url is not None and self.agent_api_key is not None:
+            return self.agent_api_key.get_secret_value()
+        return self.ark_api_key
+
+    @property
+    def main_agent_model(self) -> str:
+        if self.agent_base_url is not None and self.agent_model is not None:
+            return self.agent_model
+        return self.main_doubao_model
 
     @property
     def main_doubao_model(self) -> str:

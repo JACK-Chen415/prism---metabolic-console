@@ -59,6 +59,7 @@ async def parse_text_intake(
         user=current_user,
         conditions=conditions,
         data=data,
+        intent_confirmed=True,
     )
 
 

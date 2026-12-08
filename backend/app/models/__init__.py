@@ -1,5 +1,12 @@
 """Database models."""
 
+from app.models.agent import (
+    AgentPendingAction,
+    AgentTrace,
+    MemoryCategory,
+    PendingActionStatus,
+    UserMemory,
+)
 from app.models.chat import ChatMessage, ChatSession, MessageRole
 from app.models.health_condition import (
     ConditionStatus,
@@ -31,6 +38,8 @@ from app.models.message import AppMessage, MessageType
 from app.models.user import Gender, User
 
 __all__ = [
+    "AgentPendingAction",
+    "AgentTrace",
     "AppMessage",
     "ChatMessage",
     "ChatSession",
@@ -53,8 +62,10 @@ __all__ = [
     "Meal",
     "MealSource",
     "MealType",
+    "MemoryCategory",
     "MessageRole",
     "MessageType",
+    "PendingActionStatus",
     "RecommendationLevel",
     "RuleSourceMap",
     "SourceConfidence",
@@ -64,4 +75,5 @@ __all__ = [
     "SyncStatus",
     "TrendType",
     "User",
+    "UserMemory",
 ]

@@ -1,28 +1,4043 @@
 [
-  {"food_code":"white_rice","name_zh":"白米饭","aliases_json":["米饭","精米饭"],"category":"STAPLE","common_units_json":["100g","1碗"],"calories_per_100g":116,"protein_per_100g":2.6,"carbs_per_100g":25.9,"fat_per_100g":0.3,"fiber_per_100g":0.3,"sodium_per_100g":2,"purine_per_100g":7,"allergen_tags_json":[],"risk_tags_json":["high_glycemic_load"]},
-  {"food_code":"brown_rice","name_zh":"糙米","aliases_json":["糙米饭"],"category":"STAPLE","common_units_json":["100g","1碗"],"calories_per_100g":111,"protein_per_100g":2.6,"carbs_per_100g":23,"fat_per_100g":0.9,"fiber_per_100g":1.8,"sodium_per_100g":5,"purine_per_100g":12,"allergen_tags_json":[],"risk_tags_json":["whole_grain"]},
-  {"food_code":"oats","name_zh":"燕麦","aliases_json":["燕麦片"],"category":"STAPLE","common_units_json":["30g","1碗"],"calories_per_100g":367,"protein_per_100g":15,"carbs_per_100g":62,"fat_per_100g":7,"fiber_per_100g":10,"sodium_per_100g":4,"purine_per_100g":25,"allergen_tags_json":[],"risk_tags_json":["whole_grain","moderate_purine"]},
-  {"food_code":"broccoli","name_zh":"西兰花","aliases_json":["绿花椰"],"category":"VEG","common_units_json":["100g","1份"],"calories_per_100g":34,"protein_per_100g":2.8,"carbs_per_100g":6.6,"fat_per_100g":0.4,"fiber_per_100g":2.6,"sodium_per_100g":33,"purine_per_100g":17,"allergen_tags_json":[],"risk_tags_json":["high_fiber"]},
-  {"food_code":"spinach","name_zh":"菠菜","aliases_json":["鲜菠菜"],"category":"VEG","common_units_json":["100g","1份"],"calories_per_100g":23,"protein_per_100g":2.9,"carbs_per_100g":3.6,"fat_per_100g":0.4,"fiber_per_100g":2.2,"sodium_per_100g":79,"purine_per_100g":57,"allergen_tags_json":[],"risk_tags_json":["moderate_purine"]},
-  {"food_code":"cucumber","name_zh":"黄瓜","aliases_json":["青瓜"],"category":"VEG","common_units_json":["100g","1根"],"calories_per_100g":15,"protein_per_100g":0.7,"carbs_per_100g":3.6,"fat_per_100g":0.1,"fiber_per_100g":0.5,"sodium_per_100g":2,"purine_per_100g":8,"allergen_tags_json":[],"risk_tags_json":["low_energy_density"]},
-  {"food_code":"apple","name_zh":"苹果","aliases_json":["鲜苹果"],"category":"FRUIT","common_units_json":["100g","1个"],"calories_per_100g":52,"protein_per_100g":0.3,"carbs_per_100g":14,"fat_per_100g":0.2,"fiber_per_100g":2.4,"sodium_per_100g":1,"purine_per_100g":9,"allergen_tags_json":[],"risk_tags_json":["contains_natural_sugar"]},
-  {"food_code":"pear","name_zh":"梨","aliases_json":["雪梨"],"category":"FRUIT","common_units_json":["100g","1个"],"calories_per_100g":57,"protein_per_100g":0.4,"carbs_per_100g":15,"fat_per_100g":0.1,"fiber_per_100g":3.1,"sodium_per_100g":1,"purine_per_100g":9,"allergen_tags_json":[],"risk_tags_json":["contains_natural_sugar"]},
-  {"food_code":"banana","name_zh":"香蕉","aliases_json":["鲜香蕉"],"category":"FRUIT","common_units_json":["100g","1根"],"calories_per_100g":89,"protein_per_100g":1.1,"carbs_per_100g":23,"fat_per_100g":0.3,"fiber_per_100g":2.6,"sodium_per_100g":1,"purine_per_100g":12,"allergen_tags_json":[],"risk_tags_json":["contains_natural_sugar","higher_glycemic_load"]},
-  {"food_code":"chicken_breast","name_zh":"鸡胸肉","aliases_json":["鸡胸"],"category":"MEAT","common_units_json":["100g","1份"],"calories_per_100g":165,"protein_per_100g":31,"carbs_per_100g":0,"fat_per_100g":3.6,"fiber_per_100g":0,"sodium_per_100g":74,"purine_per_100g":150,"allergen_tags_json":[],"risk_tags_json":["animal_protein","moderate_purine"]},
-  {"food_code":"lean_pork_loin","name_zh":"瘦猪里脊","aliases_json":["里脊肉"],"category":"MEAT","common_units_json":["100g","1份"],"calories_per_100g":143,"protein_per_100g":21,"carbs_per_100g":0,"fat_per_100g":6,"fiber_per_100g":0,"sodium_per_100g":60,"purine_per_100g":120,"allergen_tags_json":[],"risk_tags_json":["animal_protein","moderate_purine"]},
-  {"food_code":"processed_sausage","name_zh":"加工香肠","aliases_json":["香肠","火腿肠"],"category":"MEAT","common_units_json":["50g","1根"],"calories_per_100g":301,"protein_per_100g":12,"carbs_per_100g":6,"fat_per_100g":26,"fiber_per_100g":0,"sodium_per_100g":950,"purine_per_100g":110,"allergen_tags_json":[],"risk_tags_json":["processed_meat","high_sodium","high_fat"]},
-  {"food_code":"salmon","name_zh":"三文鱼","aliases_json":["鲑鱼"],"category":"SEAFOOD","common_units_json":["100g","1份"],"calories_per_100g":208,"protein_per_100g":20,"carbs_per_100g":0,"fat_per_100g":13,"fiber_per_100g":0,"sodium_per_100g":59,"purine_per_100g":170,"allergen_tags_json":["seafood"],"risk_tags_json":["seafood","moderate_purine"]},
-  {"food_code":"shrimp","name_zh":"虾","aliases_json":["鲜虾","虾仁"],"category":"SEAFOOD","common_units_json":["100g","1份"],"calories_per_100g":99,"protein_per_100g":24,"carbs_per_100g":0.2,"fat_per_100g":0.3,"fiber_per_100g":0,"sodium_per_100g":148,"purine_per_100g":180,"allergen_tags_json":["seafood","shellfish"],"risk_tags_json":["seafood","shellfish","moderate_purine"]},
-  {"food_code":"sardine","name_zh":"沙丁鱼","aliases_json":["鲜沙丁鱼"],"category":"SEAFOOD","common_units_json":["100g","1份"],"calories_per_100g":208,"protein_per_100g":25,"carbs_per_100g":0,"fat_per_100g":11,"fiber_per_100g":0,"sodium_per_100g":307,"purine_per_100g":345,"allergen_tags_json":["seafood"],"risk_tags_json":["seafood","high_purine"]},
-  {"food_code":"firm_tofu","name_zh":"北豆腐","aliases_json":["豆腐"],"category":"SOY","common_units_json":["100g","1份"],"calories_per_100g":82,"protein_per_100g":8.1,"carbs_per_100g":1.9,"fat_per_100g":4.8,"fiber_per_100g":0.4,"sodium_per_100g":14,"purine_per_100g":55,"allergen_tags_json":["soy"],"risk_tags_json":["soy","plant_protein"]},
-  {"food_code":"unsweetened_soy_milk","name_zh":"无糖豆浆","aliases_json":["豆浆"],"category":"SOY","common_units_json":["250ml","1杯"],"calories_per_100g":33,"protein_per_100g":3,"carbs_per_100g":1.5,"fat_per_100g":1.8,"fiber_per_100g":0.6,"sodium_per_100g":3,"purine_per_100g":27,"allergen_tags_json":["soy"],"risk_tags_json":["soy","plant_protein"]},
-  {"food_code":"skim_milk","name_zh":"脱脂牛奶","aliases_json":["脱脂奶"],"category":"DAIRY","common_units_json":["250ml","1杯"],"calories_per_100g":34,"protein_per_100g":3.4,"carbs_per_100g":5,"fat_per_100g":0.1,"fiber_per_100g":0,"sodium_per_100g":44,"purine_per_100g":1,"allergen_tags_json":["dairy"],"risk_tags_json":["dairy","low_fat"]},
-  {"food_code":"plain_yogurt","name_zh":"原味酸奶","aliases_json":["无糖酸奶","酸奶"],"category":"DAIRY","common_units_json":["100g","1杯"],"calories_per_100g":63,"protein_per_100g":3.5,"carbs_per_100g":4.7,"fat_per_100g":3.3,"fiber_per_100g":0,"sodium_per_100g":46,"purine_per_100g":2,"allergen_tags_json":["dairy"],"risk_tags_json":["dairy"]},
-  {"food_code":"water","name_zh":"白水","aliases_json":["饮用水","温水"],"category":"BEVERAGE","common_units_json":["250ml","1杯"],"calories_per_100g":0,"protein_per_100g":0,"carbs_per_100g":0,"fat_per_100g":0,"fiber_per_100g":0,"sodium_per_100g":0,"purine_per_100g":0,"allergen_tags_json":[],"risk_tags_json":["hydration"]},
-  {"food_code":"unsweetened_tea","name_zh":"无糖茶","aliases_json":["清茶","淡茶"],"category":"BEVERAGE","common_units_json":["250ml","1杯"],"calories_per_100g":1,"protein_per_100g":0,"carbs_per_100g":0.2,"fat_per_100g":0,"fiber_per_100g":0,"sodium_per_100g":1,"purine_per_100g":0,"allergen_tags_json":[],"risk_tags_json":["hydration"]},
-  {"food_code":"sugary_soda","name_zh":"含糖汽水","aliases_json":["汽水","可乐"],"category":"BEVERAGE","common_units_json":["330ml","1听"],"calories_per_100g":42,"protein_per_100g":0,"carbs_per_100g":10.6,"fat_per_100g":0,"fiber_per_100g":0,"sodium_per_100g":11,"purine_per_100g":0,"allergen_tags_json":[],"risk_tags_json":["high_sugar","sweetened_beverage"]},
-  {"food_code":"beer","name_zh":"啤酒","aliases_json":["黄啤"],"category":"BEVERAGE","common_units_json":["330ml","1听"],"calories_per_100g":43,"protein_per_100g":0.5,"carbs_per_100g":3.6,"fat_per_100g":0,"fiber_per_100g":0,"sodium_per_100g":4,"purine_per_100g":8,"allergen_tags_json":[],"risk_tags_json":["alcohol","sweetened_beverage"]},
-  {"food_code":"potato_chips","name_zh":"薯片","aliases_json":["洋芋片"],"category":"SNACK","common_units_json":["30g","1包"],"calories_per_100g":536,"protein_per_100g":7,"carbs_per_100g":53,"fat_per_100g":35,"fiber_per_100g":4.8,"sodium_per_100g":525,"purine_per_100g":16,"allergen_tags_json":[],"risk_tags_json":["high_sodium","high_fat","ultra_processed"]},
-  {"food_code":"instant_noodles","name_zh":"方便面","aliases_json":["泡面"],"category":"SNACK","common_units_json":["1包","100g"],"calories_per_100g":470,"protein_per_100g":9,"carbs_per_100g":61,"fat_per_100g":20,"fiber_per_100g":2.7,"sodium_per_100g":1600,"purine_per_100g":45,"allergen_tags_json":[],"risk_tags_json":["high_sodium","high_fat","ultra_processed"]},
-  {"food_code":"cream_cake","name_zh":"奶油蛋糕","aliases_json":["蛋糕"],"category":"SNACK","common_units_json":["100g","1块"],"calories_per_100g":347,"protein_per_100g":4.8,"carbs_per_100g":45,"fat_per_100g":16,"fiber_per_100g":0.7,"sodium_per_100g":260,"purine_per_100g":14,"allergen_tags_json":["dairy"],"risk_tags_json":["high_sugar","high_fat","dessert"]}
+  {
+    "food_code": "white_rice",
+    "name_zh": "白米饭",
+    "aliases_json": [
+      "米饭",
+      "精米饭"
+    ],
+    "category": "STAPLE",
+    "common_units_json": [
+      "100g",
+      "1碗"
+    ],
+    "calories_per_100g": 116,
+    "protein_per_100g": 2.6,
+    "carbs_per_100g": 25.9,
+    "fat_per_100g": 0.3,
+    "fiber_per_100g": 0.3,
+    "sodium_per_100g": 2,
+    "purine_per_100g": 7,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "high_glycemic_load"
+    ],
+    "nutrition_source": "《中国食物成分表标准版（第6版）》（稻米/熟米饭）；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "brown_rice",
+    "name_zh": "糙米",
+    "aliases_json": [
+      "糙米饭"
+    ],
+    "category": "STAPLE",
+    "common_units_json": [
+      "100g",
+      "1碗"
+    ],
+    "calories_per_100g": 111,
+    "protein_per_100g": 2.6,
+    "carbs_per_100g": 23,
+    "fat_per_100g": 0.9,
+    "fiber_per_100g": 1.8,
+    "sodium_per_100g": 5,
+    "purine_per_100g": 12,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "whole_grain"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Rice, brown, cooked)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "oats",
+    "name_zh": "燕麦",
+    "aliases_json": [
+      "燕麦片"
+    ],
+    "category": "STAPLE",
+    "common_units_json": [
+      "30g",
+      "1碗"
+    ],
+    "calories_per_100g": 367,
+    "protein_per_100g": 15,
+    "carbs_per_100g": 62,
+    "fat_per_100g": 7,
+    "fiber_per_100g": 10,
+    "sodium_per_100g": 4,
+    "purine_per_100g": 25,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "whole_grain",
+      "moderate_purine"
+    ],
+    "nutrition_source": "《中国食物成分表标准版（第6版）》（燕麦片）；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "broccoli",
+    "name_zh": "西兰花",
+    "aliases_json": [
+      "绿花椰"
+    ],
+    "category": "VEG",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 34,
+    "protein_per_100g": 2.8,
+    "carbs_per_100g": 6.6,
+    "fat_per_100g": 0.4,
+    "fiber_per_100g": 2.6,
+    "sodium_per_100g": 33,
+    "purine_per_100g": 17,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "high_fiber"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Broccoli, raw)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "spinach",
+    "name_zh": "菠菜",
+    "aliases_json": [
+      "鲜菠菜"
+    ],
+    "category": "VEG",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 23,
+    "protein_per_100g": 2.9,
+    "carbs_per_100g": 3.6,
+    "fat_per_100g": 0.4,
+    "fiber_per_100g": 2.2,
+    "sodium_per_100g": 79,
+    "purine_per_100g": 57,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "moderate_purine"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Spinach, raw)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "cucumber",
+    "name_zh": "黄瓜",
+    "aliases_json": [
+      "青瓜"
+    ],
+    "category": "VEG",
+    "common_units_json": [
+      "100g",
+      "1根"
+    ],
+    "calories_per_100g": 15,
+    "protein_per_100g": 0.7,
+    "carbs_per_100g": 3.6,
+    "fat_per_100g": 0.1,
+    "fiber_per_100g": 0.5,
+    "sodium_per_100g": 2,
+    "purine_per_100g": 8,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Cucumber, with peel, raw)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "apple",
+    "name_zh": "苹果",
+    "aliases_json": [
+      "鲜苹果"
+    ],
+    "category": "FRUIT",
+    "common_units_json": [
+      "100g",
+      "1个"
+    ],
+    "calories_per_100g": 52,
+    "protein_per_100g": 0.3,
+    "carbs_per_100g": 14,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 2.4,
+    "sodium_per_100g": 1,
+    "purine_per_100g": 9,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Apples, raw, with skin)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "pear",
+    "name_zh": "梨",
+    "aliases_json": [
+      "雪梨"
+    ],
+    "category": "FRUIT",
+    "common_units_json": [
+      "100g",
+      "1个"
+    ],
+    "calories_per_100g": 57,
+    "protein_per_100g": 0.4,
+    "carbs_per_100g": 15,
+    "fat_per_100g": 0.1,
+    "fiber_per_100g": 3.1,
+    "sodium_per_100g": 1,
+    "purine_per_100g": 9,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Pears, raw)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "banana",
+    "name_zh": "香蕉",
+    "aliases_json": [
+      "鲜香蕉"
+    ],
+    "category": "FRUIT",
+    "common_units_json": [
+      "100g",
+      "1根"
+    ],
+    "calories_per_100g": 89,
+    "protein_per_100g": 1.1,
+    "carbs_per_100g": 23,
+    "fat_per_100g": 0.3,
+    "fiber_per_100g": 2.6,
+    "sodium_per_100g": 1,
+    "purine_per_100g": 12,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar",
+      "higher_glycemic_load"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Bananas, raw)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "chicken_breast",
+    "name_zh": "鸡胸肉",
+    "aliases_json": [
+      "鸡胸"
+    ],
+    "category": "MEAT",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 165,
+    "protein_per_100g": 31,
+    "carbs_per_100g": 0,
+    "fat_per_100g": 3.6,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 74,
+    "purine_per_100g": 150,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "animal_protein",
+      "moderate_purine"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Chicken, breast, meat only, roasted)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "lean_pork_loin",
+    "name_zh": "瘦猪里脊",
+    "aliases_json": [
+      "里脊肉"
+    ],
+    "category": "MEAT",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 143,
+    "protein_per_100g": 21,
+    "carbs_per_100g": 0,
+    "fat_per_100g": 6,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 60,
+    "purine_per_100g": 120,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "animal_protein",
+      "moderate_purine"
+    ],
+    "nutrition_source": "《中国食物成分表标准版（第6版）》 & USDA FoodData Central (SR Legacy: Pork, tenderloin, raw)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "processed_sausage",
+    "name_zh": "加工香肠",
+    "aliases_json": [
+      "香肠",
+      "火腿肠"
+    ],
+    "category": "MEAT",
+    "common_units_json": [
+      "50g",
+      "1根"
+    ],
+    "calories_per_100g": 301,
+    "protein_per_100g": 12,
+    "carbs_per_100g": 6,
+    "fat_per_100g": 26,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 950,
+    "purine_per_100g": 110,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "processed_meat",
+      "high_sodium",
+      "high_fat"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Smoked sausage) & 《中国食物成分表标准版（第6版）》加工肉制品类参考值；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "salmon",
+    "name_zh": "三文鱼",
+    "aliases_json": [
+      "鲑鱼"
+    ],
+    "category": "SEAFOOD",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 208,
+    "protein_per_100g": 20,
+    "carbs_per_100g": 0,
+    "fat_per_100g": 13,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 59,
+    "purine_per_100g": 170,
+    "allergen_tags_json": [
+      "seafood"
+    ],
+    "risk_tags_json": [
+      "seafood",
+      "moderate_purine"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Fish, salmon, Atlantic, farmed, raw)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "shrimp",
+    "name_zh": "虾",
+    "aliases_json": [
+      "鲜虾",
+      "虾仁"
+    ],
+    "category": "SEAFOOD",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 99,
+    "protein_per_100g": 24,
+    "carbs_per_100g": 0.2,
+    "fat_per_100g": 0.3,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 148,
+    "purine_per_100g": 180,
+    "allergen_tags_json": [
+      "seafood",
+      "shellfish"
+    ],
+    "risk_tags_json": [
+      "seafood",
+      "shellfish",
+      "moderate_purine"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Crustaceans, shrimp, cooked)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "sardine",
+    "name_zh": "沙丁鱼",
+    "aliases_json": [
+      "鲜沙丁鱼"
+    ],
+    "category": "SEAFOOD",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 208,
+    "protein_per_100g": 25,
+    "carbs_per_100g": 0,
+    "fat_per_100g": 11,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 307,
+    "purine_per_100g": 345,
+    "allergen_tags_json": [
+      "seafood"
+    ],
+    "risk_tags_json": [
+      "seafood",
+      "high_purine"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Fish, sardine, Atlantic, canned)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "firm_tofu",
+    "name_zh": "北豆腐",
+    "aliases_json": [
+      "豆腐"
+    ],
+    "category": "SOY",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 82,
+    "protein_per_100g": 8.1,
+    "carbs_per_100g": 1.9,
+    "fat_per_100g": 4.8,
+    "fiber_per_100g": 0.4,
+    "sodium_per_100g": 14,
+    "purine_per_100g": 55,
+    "allergen_tags_json": [
+      "soy"
+    ],
+    "risk_tags_json": [
+      "soy",
+      "plant_protein"
+    ],
+    "nutrition_source": "《中国食物成分表标准版（第6版）》（北豆腐） & USDA FoodData Central (SR Legacy: Tofu, firm)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "unsweetened_soy_milk",
+    "name_zh": "无糖豆浆",
+    "aliases_json": [
+      "豆浆"
+    ],
+    "category": "SOY",
+    "common_units_json": [
+      "250ml",
+      "1杯"
+    ],
+    "calories_per_100g": 33,
+    "protein_per_100g": 3,
+    "carbs_per_100g": 1.5,
+    "fat_per_100g": 1.8,
+    "fiber_per_100g": 0.6,
+    "sodium_per_100g": 3,
+    "purine_per_100g": 27,
+    "allergen_tags_json": [
+      "soy"
+    ],
+    "risk_tags_json": [
+      "soy",
+      "plant_protein"
+    ],
+    "nutrition_source": "《中国食物成分表标准版（第6版）》（豆浆） & USDA FoodData Central (Soymilk, unsweetened)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "skim_milk",
+    "name_zh": "脱脂牛奶",
+    "aliases_json": [
+      "脱脂奶"
+    ],
+    "category": "DAIRY",
+    "common_units_json": [
+      "250ml",
+      "1杯"
+    ],
+    "calories_per_100g": 34,
+    "protein_per_100g": 3.4,
+    "carbs_per_100g": 5,
+    "fat_per_100g": 0.1,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 44,
+    "purine_per_100g": 1,
+    "allergen_tags_json": [
+      "dairy"
+    ],
+    "risk_tags_json": [
+      "dairy",
+      "low_fat"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Milk, nonfat, fluid)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "plain_yogurt",
+    "name_zh": "原味酸奶",
+    "aliases_json": [
+      "无糖酸奶",
+      "酸奶"
+    ],
+    "category": "DAIRY",
+    "common_units_json": [
+      "100g",
+      "1杯"
+    ],
+    "calories_per_100g": 63,
+    "protein_per_100g": 3.5,
+    "carbs_per_100g": 4.7,
+    "fat_per_100g": 3.3,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 46,
+    "purine_per_100g": 2,
+    "allergen_tags_json": [
+      "dairy"
+    ],
+    "risk_tags_json": [
+      "dairy"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Yogurt, plain, whole milk)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "water",
+    "name_zh": "白水",
+    "aliases_json": [
+      "饮用水",
+      "温水"
+    ],
+    "category": "BEVERAGE",
+    "common_units_json": [
+      "250ml",
+      "1杯"
+    ],
+    "calories_per_100g": 0,
+    "protein_per_100g": 0,
+    "carbs_per_100g": 0,
+    "fat_per_100g": 0,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 0,
+    "purine_per_100g": 0,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "hydration"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Beverages, water, drinking) & 《中国居民膳食指南（2022）》"
+  },
+  {
+    "food_code": "unsweetened_tea",
+    "name_zh": "无糖茶",
+    "aliases_json": [
+      "清茶",
+      "淡茶"
+    ],
+    "category": "BEVERAGE",
+    "common_units_json": [
+      "250ml",
+      "1杯"
+    ],
+    "calories_per_100g": 1,
+    "protein_per_100g": 0,
+    "carbs_per_100g": 0.2,
+    "fat_per_100g": 0,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 1,
+    "purine_per_100g": 0,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "hydration"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Beverages, tea, brewed, unsweetened)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "sugary_soda",
+    "name_zh": "含糖汽水",
+    "aliases_json": [
+      "汽水",
+      "可乐"
+    ],
+    "category": "BEVERAGE",
+    "common_units_json": [
+      "330ml",
+      "1听"
+    ],
+    "calories_per_100g": 42,
+    "protein_per_100g": 0,
+    "carbs_per_100g": 10.6,
+    "fat_per_100g": 0,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 11,
+    "purine_per_100g": 0,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "high_sugar",
+      "sweetened_beverage"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Beverages, carbonated, cola)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "beer",
+    "name_zh": "啤酒",
+    "aliases_json": [
+      "黄啤"
+    ],
+    "category": "BEVERAGE",
+    "common_units_json": [
+      "330ml",
+      "1听"
+    ],
+    "calories_per_100g": 43,
+    "protein_per_100g": 0.5,
+    "carbs_per_100g": 3.6,
+    "fat_per_100g": 0,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 4,
+    "purine_per_100g": 8,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "alcohol",
+      "sweetened_beverage"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Alcoholic beverage, beer, regular)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "potato_chips",
+    "name_zh": "薯片",
+    "aliases_json": [
+      "洋芋片"
+    ],
+    "category": "SNACK",
+    "common_units_json": [
+      "30g",
+      "1包"
+    ],
+    "calories_per_100g": 536,
+    "protein_per_100g": 7,
+    "carbs_per_100g": 53,
+    "fat_per_100g": 35,
+    "fiber_per_100g": 4.8,
+    "sodium_per_100g": 525,
+    "purine_per_100g": 16,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "high_sodium",
+      "high_fat",
+      "ultra_processed"
+    ],
+    "nutrition_source": "USDA FoodData Central (SR Legacy: Snacks, potato chips, plain, salted)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "instant_noodles",
+    "name_zh": "方便面",
+    "aliases_json": [
+      "泡面"
+    ],
+    "category": "SNACK",
+    "common_units_json": [
+      "1包",
+      "100g"
+    ],
+    "calories_per_100g": 470,
+    "protein_per_100g": 9,
+    "carbs_per_100g": 61,
+    "fat_per_100g": 20,
+    "fiber_per_100g": 2.7,
+    "sodium_per_100g": 1600,
+    "purine_per_100g": 45,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "high_sodium",
+      "high_fat",
+      "ultra_processed"
+    ],
+    "nutrition_source": "《中国食物成分表标准版（第6版）》（方便面） & USDA FoodData Central (Ramen noodle, dry)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "cream_cake",
+    "name_zh": "奶油蛋糕",
+    "aliases_json": [
+      "蛋糕"
+    ],
+    "category": "SNACK",
+    "common_units_json": [
+      "100g",
+      "1块"
+    ],
+    "calories_per_100g": 347,
+    "protein_per_100g": 4.8,
+    "carbs_per_100g": 45,
+    "fat_per_100g": 16,
+    "fiber_per_100g": 0.7,
+    "sodium_per_100g": 260,
+    "purine_per_100g": 14,
+    "allergen_tags_json": [
+      "dairy"
+    ],
+    "risk_tags_json": [
+      "high_sugar",
+      "high_fat",
+      "dessert"
+    ],
+    "nutrition_source": "《中国食物成分表标准版（第6版）》（奶油蛋糕） & USDA FoodData Central (Cake, frosted)；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)"
+  },
+  {
+    "food_code": "steamed_bun",
+    "name_zh": "馒头",
+    "aliases_json": [
+      "白馒头",
+      "花卷"
+    ],
+    "category": "STAPLE",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 011404x",
+    "common_units_json": [
+      "100g",
+      "1个"
+    ],
+    "calories_per_100g": 223,
+    "protein_per_100g": 7,
+    "carbs_per_100g": 47,
+    "fat_per_100g": 1.1,
+    "fiber_per_100g": 1.3,
+    "sodium_per_100g": 165.1,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "high_glycemic_load"
+    ]
+  },
+  {
+    "food_code": "dried_noodles",
+    "name_zh": "挂面",
+    "aliases_json": [
+      "面条",
+      "干面条"
+    ],
+    "category": "STAPLE",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 011301x",
+    "common_units_json": [
+      "100g",
+      "1把"
+    ],
+    "calories_per_100g": 353,
+    "protein_per_100g": 11.4,
+    "carbs_per_100g": 75.1,
+    "fat_per_100g": 0.9,
+    "fiber_per_100g": 0.9,
+    "sodium_per_100g": 184.5,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "gluten"
+    ],
+    "risk_tags_json": [
+      "high_glycemic_load"
+    ]
+  },
+  {
+    "food_code": "fresh_noodles",
+    "name_zh": "鲜面条",
+    "aliases_json": [
+      "湿面条",
+      "切面"
+    ],
+    "category": "STAPLE",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 011305x",
+    "common_units_json": [
+      "100g",
+      "1碗"
+    ],
+    "calories_per_100g": 301,
+    "protein_per_100g": 8.9,
+    "carbs_per_100g": 65.6,
+    "fat_per_100g": 0.6,
+    "fiber_per_100g": 0.8,
+    "sodium_per_100g": 21.4,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "gluten"
+    ],
+    "risk_tags_json": [
+      "high_glycemic_load"
+    ]
+  },
+  {
+    "food_code": "millet",
+    "name_zh": "小米",
+    "aliases_json": [
+      "粟米"
+    ],
+    "category": "STAPLE",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 015101",
+    "common_units_json": [
+      "50g",
+      "1碗粥"
+    ],
+    "calories_per_100g": 361,
+    "protein_per_100g": 9,
+    "carbs_per_100g": 75.1,
+    "fat_per_100g": 3.1,
+    "fiber_per_100g": 1.6,
+    "sodium_per_100g": 4.3,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "whole_grain"
+    ]
+  },
+  {
+    "food_code": "fresh_corn",
+    "name_zh": "鲜玉米",
+    "aliases_json": [
+      "甜玉米",
+      "玉米棒"
+    ],
+    "category": "STAPLE",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 013101；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1根"
+    ],
+    "calories_per_100g": 112,
+    "protein_per_100g": 4,
+    "carbs_per_100g": 22.8,
+    "fat_per_100g": 1.2,
+    "fiber_per_100g": 2.9,
+    "sodium_per_100g": 1.1,
+    "purine_per_100g": 11.8,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "whole_grain"
+    ]
+  },
+  {
+    "food_code": "sweet_potato_red",
+    "name_zh": "红薯",
+    "aliases_json": [
+      "地瓜",
+      "山芋",
+      "番薯"
+    ],
+    "category": "STAPLE",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 021205",
+    "common_units_json": [
+      "100g",
+      "1个"
+    ],
+    "calories_per_100g": 61,
+    "protein_per_100g": 0.7,
+    "carbs_per_100g": 15.3,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 70.9,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "whole_grain"
+    ]
+  },
+  {
+    "food_code": "sweet_potato_white",
+    "name_zh": "白薯",
+    "aliases_json": [
+      "白心红薯",
+      "白地瓜"
+    ],
+    "category": "STAPLE",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 021201",
+    "common_units_json": [
+      "100g",
+      "1个"
+    ],
+    "calories_per_100g": 106,
+    "protein_per_100g": 1.4,
+    "carbs_per_100g": 25.2,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 1,
+    "sodium_per_100g": 58.2,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "whole_grain"
+    ]
+  },
+  {
+    "food_code": "potato",
+    "name_zh": "土豆",
+    "aliases_json": [
+      "马铃薯",
+      "洋芋"
+    ],
+    "category": "STAPLE",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 021101；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1个"
+    ],
+    "calories_per_100g": 81,
+    "protein_per_100g": 2.6,
+    "carbs_per_100g": 17.8,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 1.1,
+    "sodium_per_100g": 5.9,
+    "purine_per_100g": 6.5,
+    "allergen_tags_json": [],
+    "risk_tags_json": []
+  },
+  {
+    "food_code": "chinese_yam",
+    "name_zh": "山药",
+    "aliases_json": [
+      "铁棍山药",
+      "淮山"
+    ],
+    "category": "STAPLE",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 047104",
+    "common_units_json": [
+      "100g",
+      "1段"
+    ],
+    "calories_per_100g": 57,
+    "protein_per_100g": 1.9,
+    "carbs_per_100g": 12.4,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 0.8,
+    "sodium_per_100g": 18.6,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": []
+  },
+  {
+    "food_code": "taro",
+    "name_zh": "芋头",
+    "aliases_json": [
+      "芋艿",
+      "毛芋"
+    ],
+    "category": "STAPLE",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 047203",
+    "common_units_json": [
+      "100g",
+      "1个"
+    ],
+    "calories_per_100g": 56,
+    "protein_per_100g": 1.3,
+    "carbs_per_100g": 12.7,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 1,
+    "sodium_per_100g": 5.5,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": []
+  },
+  {
+    "food_code": "buckwheat",
+    "name_zh": "荞麦",
+    "aliases_json": [
+      "荞麦米"
+    ],
+    "category": "STAPLE",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 019005",
+    "common_units_json": [
+      "50g",
+      "1份"
+    ],
+    "calories_per_100g": 337,
+    "protein_per_100g": 9.3,
+    "carbs_per_100g": 73,
+    "fat_per_100g": 2.3,
+    "fiber_per_100g": 6.5,
+    "sodium_per_100g": 4.7,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "whole_grain",
+      "high_fiber"
+    ]
+  },
+  {
+    "food_code": "black_rice",
+    "name_zh": "黑米",
+    "aliases_json": [
+      "紫米",
+      "黑糙米"
+    ],
+    "category": "STAPLE",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 012212",
+    "common_units_json": [
+      "50g",
+      "1份"
+    ],
+    "calories_per_100g": 341,
+    "protein_per_100g": 9.4,
+    "carbs_per_100g": 72.2,
+    "fat_per_100g": 2.5,
+    "fiber_per_100g": 3.9,
+    "sodium_per_100g": 7.1,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "whole_grain"
+    ]
+  },
+  {
+    "food_code": "coix_seed",
+    "name_zh": "薏米",
+    "aliases_json": [
+      "薏仁米",
+      "苡米"
+    ],
+    "category": "STAPLE",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 019008",
+    "common_units_json": [
+      "50g",
+      "1份"
+    ],
+    "calories_per_100g": 361,
+    "protein_per_100g": 12.8,
+    "carbs_per_100g": 71.1,
+    "fat_per_100g": 3.3,
+    "fiber_per_100g": 2,
+    "sodium_per_100g": 3.6,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "whole_grain"
+    ]
+  },
+  {
+    "food_code": "quinoa",
+    "name_zh": "藜麦",
+    "aliases_json": [
+      "三色藜麦"
+    ],
+    "category": "STAPLE",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 019013",
+    "common_units_json": [
+      "50g",
+      "1份"
+    ],
+    "calories_per_100g": 357,
+    "protein_per_100g": 14,
+    "carbs_per_100g": 57.8,
+    "fat_per_100g": 6,
+    "fiber_per_100g": 6.5,
+    "sodium_per_100g": 1,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "whole_grain",
+      "high_fiber"
+    ]
+  },
+  {
+    "food_code": "glutinous_rice",
+    "name_zh": "糯米",
+    "aliases_json": [
+      "江米"
+    ],
+    "category": "STAPLE",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 012301",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 350,
+    "protein_per_100g": 7.3,
+    "carbs_per_100g": 78.3,
+    "fat_per_100g": 1,
+    "fiber_per_100g": 0.8,
+    "sodium_per_100g": 1.5,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "high_glycemic_load"
+    ]
+  },
+  {
+    "food_code": "tomato",
+    "name_zh": "番茄",
+    "aliases_json": [
+      "西红柿"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 043119；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1个"
+    ],
+    "calories_per_100g": 15,
+    "protein_per_100g": 0.9,
+    "carbs_per_100g": 3.3,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 9.7,
+    "purine_per_100g": 6.6,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "cherry_tomato",
+    "name_zh": "圣女果",
+    "aliases_json": [
+      "樱桃番茄",
+      "小西红柿"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 043120",
+    "common_units_json": [
+      "100g",
+      "1把"
+    ],
+    "calories_per_100g": 25,
+    "protein_per_100g": 1,
+    "carbs_per_100g": 5.8,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 10,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "napa_cabbage",
+    "name_zh": "大白菜",
+    "aliases_json": [
+      "黄芽白",
+      "白菜"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 045101x；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 20,
+    "protein_per_100g": 1.6,
+    "carbs_per_100g": 3.4,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 0.9,
+    "sodium_per_100g": 68.9,
+    "purine_per_100g": 3.2,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "bok_choy",
+    "name_zh": "小白菜",
+    "aliases_json": [
+      "小青菜",
+      "油菜"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 045120",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 14,
+    "protein_per_100g": 1.4,
+    "carbs_per_100g": 2.4,
+    "fat_per_100g": 0.3,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 132.2,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "lettuce",
+    "name_zh": "生菜",
+    "aliases_json": [
+      "叶用莴苣"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 045333；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 12,
+    "protein_per_100g": 1.6,
+    "carbs_per_100g": 1.1,
+    "fat_per_100g": 0.4,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 16.1,
+    "purine_per_100g": 4.7,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "romaine_lettuce",
+    "name_zh": "油麦菜",
+    "aliases_json": [
+      "苦苣菜"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 045334",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 12,
+    "protein_per_100g": 1.1,
+    "carbs_per_100g": 2.1,
+    "fat_per_100g": 0.4,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 32,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "water_spinach",
+    "name_zh": "空心菜",
+    "aliases_json": [
+      "蕹菜",
+      "藤藤菜"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 045337",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 19,
+    "protein_per_100g": 2.2,
+    "carbs_per_100g": 4,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 107.6,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "baby_cabbage",
+    "name_zh": "娃娃菜",
+    "aliases_json": [
+      "迷你白菜"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 045123",
+    "common_units_json": [
+      "100g",
+      "1颗"
+    ],
+    "calories_per_100g": 13,
+    "protein_per_100g": 1.9,
+    "carbs_per_100g": 2.4,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 19.3,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "carrot",
+    "name_zh": "胡萝卜",
+    "aliases_json": [
+      "红萝卜"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 041201；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1根"
+    ],
+    "calories_per_100g": 39,
+    "protein_per_100g": 1,
+    "carbs_per_100g": 8.8,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 1.1,
+    "sodium_per_100g": 71.4,
+    "purine_per_100g": 2.1,
+    "allergen_tags_json": [],
+    "risk_tags_json": []
+  },
+  {
+    "food_code": "white_radish",
+    "name_zh": "白萝卜",
+    "aliases_json": [
+      "萝卜",
+      "莱菔"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 041112",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 16,
+    "protein_per_100g": 0.7,
+    "carbs_per_100g": 3.6,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 1,
+    "sodium_per_100g": 117.5,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "eggplant",
+    "name_zh": "茄子",
+    "aliases_json": [
+      "紫茄子"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 043101x；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1根"
+    ],
+    "calories_per_100g": 23,
+    "protein_per_100g": 1.1,
+    "carbs_per_100g": 4.9,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 1.3,
+    "sodium_per_100g": 5.4,
+    "purine_per_100g": 50.8,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "green_pepper",
+    "name_zh": "青椒",
+    "aliases_json": [
+      "尖椒",
+      "柿子椒"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 043123",
+    "common_units_json": [
+      "100g",
+      "1个"
+    ],
+    "calories_per_100g": 22,
+    "protein_per_100g": 0.8,
+    "carbs_per_100g": 5.2,
+    "fat_per_100g": 0.3,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 7,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "winter_melon",
+    "name_zh": "冬瓜",
+    "aliases_json": [
+      "白瓜"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 043221",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 10,
+    "protein_per_100g": 0.3,
+    "carbs_per_100g": 2.4,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 2.8,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "pumpkin",
+    "name_zh": "南瓜",
+    "aliases_json": [
+      "倭瓜",
+      "金瓜"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 043213",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 23,
+    "protein_per_100g": 0.7,
+    "carbs_per_100g": 5.3,
+    "fat_per_100g": 0.1,
+    "fiber_per_100g": 0.8,
+    "sodium_per_100g": 0.8,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "bitter_melon",
+    "name_zh": "苦瓜",
+    "aliases_json": [
+      "凉瓜"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 043212",
+    "common_units_json": [
+      "100g",
+      "1根"
+    ],
+    "calories_per_100g": 22,
+    "protein_per_100g": 1,
+    "carbs_per_100g": 4.9,
+    "fat_per_100g": 0.1,
+    "fiber_per_100g": 1.4,
+    "sodium_per_100g": 2.5,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "luffa",
+    "name_zh": "丝瓜",
+    "aliases_json": [
+      "水瓜"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 043228",
+    "common_units_json": [
+      "100g",
+      "1根"
+    ],
+    "calories_per_100g": 20,
+    "protein_per_100g": 1.3,
+    "carbs_per_100g": 4,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 3.7,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "celery",
+    "name_zh": "芹菜",
+    "aliases_json": [
+      "西芹",
+      "芹菜茎"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 045312",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 22,
+    "protein_per_100g": 1.2,
+    "carbs_per_100g": 4.5,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 1.2,
+    "sodium_per_100g": 159,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "lotus_root",
+    "name_zh": "莲藕",
+    "aliases_json": [
+      "藕"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 046010",
+    "common_units_json": [
+      "100g",
+      "1节"
+    ],
+    "calories_per_100g": 47,
+    "protein_per_100g": 1.2,
+    "carbs_per_100g": 11.5,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 2.2,
+    "sodium_per_100g": 34.3,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": []
+  },
+  {
+    "food_code": "asparagus",
+    "name_zh": "芦笋",
+    "aliases_json": [
+      "绿芦笋",
+      "龙须菜"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 045415；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 19,
+    "protein_per_100g": 2.6,
+    "carbs_per_100g": 3.3,
+    "fat_per_100g": 0.1,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 12.4,
+    "purine_per_100g": 32.9,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "moderate_purine"
+    ]
+  },
+  {
+    "food_code": "cauliflower",
+    "name_zh": "菜花",
+    "aliases_json": [
+      "花椰菜",
+      "白花菜"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 045216；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 20,
+    "protein_per_100g": 1.7,
+    "carbs_per_100g": 4.2,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 2.1,
+    "sodium_per_100g": 39.2,
+    "purine_per_100g": 33,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "cabbage_round",
+    "name_zh": "圆白菜",
+    "aliases_json": [
+      "卷心菜",
+      "包菜",
+      "甘蓝"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 045201；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 24,
+    "protein_per_100g": 1.5,
+    "carbs_per_100g": 4.6,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 1,
+    "sodium_per_100g": 27.2,
+    "purine_per_100g": 3.2,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "chives",
+    "name_zh": "韭菜",
+    "aliases_json": [
+      "起阳草"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 044404",
+    "common_units_json": [
+      "100g",
+      "1把"
+    ],
+    "calories_per_100g": 25,
+    "protein_per_100g": 2.4,
+    "carbs_per_100g": 4.5,
+    "fat_per_100g": 0.4,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 5.8,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "onion",
+    "name_zh": "洋葱",
+    "aliases_json": [
+      "紫洋葱",
+      "葱头"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 044301；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1个"
+    ],
+    "calories_per_100g": 40,
+    "protein_per_100g": 1.1,
+    "carbs_per_100g": 9,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 0.9,
+    "sodium_per_100g": 4.4,
+    "purine_per_100g": 2.2,
+    "allergen_tags_json": [],
+    "risk_tags_json": []
+  },
+  {
+    "food_code": "green_beans",
+    "name_zh": "四季豆",
+    "aliases_json": [
+      "菜豆",
+      "芸豆角"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 042110",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 31,
+    "protein_per_100g": 2,
+    "carbs_per_100g": 5.7,
+    "fat_per_100g": 0.4,
+    "fiber_per_100g": 1.5,
+    "sodium_per_100g": 8.6,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": []
+  },
+  {
+    "food_code": "zucchini",
+    "name_zh": "西葫芦",
+    "aliases_json": [
+      "角瓜",
+      "茭瓜"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 043218；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 19,
+    "protein_per_100g": 0.8,
+    "carbs_per_100g": 3.8,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 0.6,
+    "sodium_per_100g": 5,
+    "purine_per_100g": 13.1,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "okra",
+    "name_zh": "秋葵",
+    "aliases_json": [
+      "黄秋葵",
+      "羊角豆"
+    ],
+    "category": "VEG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 043126",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 25,
+    "protein_per_100g": 1.8,
+    "carbs_per_100g": 6.2,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 1.8,
+    "sodium_per_100g": 8.7,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "orange",
+    "name_zh": "橙子",
+    "aliases_json": [
+      "甜橙",
+      "脐橙"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 064101",
+    "common_units_json": [
+      "100g",
+      "1个"
+    ],
+    "calories_per_100g": 48,
+    "protein_per_100g": 0.8,
+    "carbs_per_100g": 11.1,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 0.6,
+    "sodium_per_100g": 1.2,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ]
+  },
+  {
+    "food_code": "mandarin",
+    "name_zh": "橘子",
+    "aliases_json": [
+      "柑橘",
+      "砂糖橘"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 064203",
+    "common_units_json": [
+      "100g",
+      "1个"
+    ],
+    "calories_per_100g": 44,
+    "protein_per_100g": 0.8,
+    "carbs_per_100g": 10.2,
+    "fat_per_100g": 0.1,
+    "fiber_per_100g": 0.5,
+    "sodium_per_100g": 0.8,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ]
+  },
+  {
+    "food_code": "pomelo",
+    "name_zh": "柚子",
+    "aliases_json": [
+      "沙田柚",
+      "蜜柚"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 064301",
+    "common_units_json": [
+      "100g",
+      "2瓣"
+    ],
+    "calories_per_100g": 42,
+    "protein_per_100g": 0.8,
+    "carbs_per_100g": 9.5,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 0.4,
+    "sodium_per_100g": 3,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ]
+  },
+  {
+    "food_code": "grapefruit",
+    "name_zh": "西柚",
+    "aliases_json": [
+      "葡萄柚",
+      "红柚"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 064303",
+    "common_units_json": [
+      "100g",
+      "半个"
+    ],
+    "calories_per_100g": 33,
+    "protein_per_100g": 0.7,
+    "carbs_per_100g": 7.8,
+    "fat_per_100g": 0.3,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 7,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ]
+  },
+  {
+    "food_code": "grape",
+    "name_zh": "葡萄",
+    "aliases_json": [
+      "提子"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 063101x",
+    "common_units_json": [
+      "100g",
+      "1把"
+    ],
+    "calories_per_100g": 45,
+    "protein_per_100g": 0.4,
+    "carbs_per_100g": 10.3,
+    "fat_per_100g": 0.3,
+    "fiber_per_100g": 1,
+    "sodium_per_100g": 1.9,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ]
+  },
+  {
+    "food_code": "strawberry",
+    "name_zh": "草莓",
+    "aliases_json": [
+      "洋莓"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 063910；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "6颗"
+    ],
+    "calories_per_100g": 32,
+    "protein_per_100g": 1,
+    "carbs_per_100g": 7.1,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 1.1,
+    "sodium_per_100g": 4.2,
+    "purine_per_100g": 2.2,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ]
+  },
+  {
+    "food_code": "kiwifruit",
+    "name_zh": "猕猴桃",
+    "aliases_json": [
+      "奇异果"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 063909",
+    "common_units_json": [
+      "100g",
+      "1个"
+    ],
+    "calories_per_100g": 61,
+    "protein_per_100g": 0.8,
+    "carbs_per_100g": 14.5,
+    "fat_per_100g": 0.6,
+    "fiber_per_100g": 2.6,
+    "sodium_per_100g": 10,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ]
+  },
+  {
+    "food_code": "watermelon",
+    "name_zh": "西瓜",
+    "aliases_json": [
+      "鲜西瓜"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 066201x",
+    "common_units_json": [
+      "150g",
+      "1块"
+    ],
+    "calories_per_100g": 31,
+    "protein_per_100g": 0.5,
+    "carbs_per_100g": 6.8,
+    "fat_per_100g": 0.3,
+    "fiber_per_100g": 0.2,
+    "sodium_per_100g": 3.3,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ]
+  },
+  {
+    "food_code": "hami_melon",
+    "name_zh": "哈密瓜",
+    "aliases_json": [
+      "甜瓜"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 066103",
+    "common_units_json": [
+      "150g",
+      "1块"
+    ],
+    "calories_per_100g": 34,
+    "protein_per_100g": 0.5,
+    "carbs_per_100g": 7.9,
+    "fat_per_100g": 0.1,
+    "fiber_per_100g": 0.2,
+    "sodium_per_100g": 26.7,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ]
+  },
+  {
+    "food_code": "mango",
+    "name_zh": "芒果",
+    "aliases_json": [
+      "青芒",
+      "台农芒"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 065011",
+    "common_units_json": [
+      "100g",
+      "1个"
+    ],
+    "calories_per_100g": 35,
+    "protein_per_100g": 0.6,
+    "carbs_per_100g": 8.3,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 1.3,
+    "sodium_per_100g": 2.8,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ]
+  },
+  {
+    "food_code": "pitaya",
+    "name_zh": "火龙果",
+    "aliases_json": [
+      "红心火龙果",
+      "白心火龙果"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 065023",
+    "common_units_json": [
+      "150g",
+      "半个"
+    ],
+    "calories_per_100g": 55,
+    "protein_per_100g": 1.1,
+    "carbs_per_100g": 13.3,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 1.6,
+    "sodium_per_100g": 2.7,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ]
+  },
+  {
+    "food_code": "papaya",
+    "name_zh": "木瓜",
+    "aliases_json": [
+      "番木瓜"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 065012",
+    "common_units_json": [
+      "150g",
+      "1份"
+    ],
+    "calories_per_100g": 29,
+    "protein_per_100g": 0.4,
+    "carbs_per_100g": 7,
+    "fat_per_100g": 0.1,
+    "fiber_per_100g": 0.8,
+    "sodium_per_100g": 28,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ]
+  },
+  {
+    "food_code": "peach",
+    "name_zh": "桃子",
+    "aliases_json": [
+      "水蜜桃",
+      "油桃"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 062101x",
+    "common_units_json": [
+      "100g",
+      "1个"
+    ],
+    "calories_per_100g": 42,
+    "protein_per_100g": 0.6,
+    "carbs_per_100g": 10.1,
+    "fat_per_100g": 0.1,
+    "fiber_per_100g": 1,
+    "sodium_per_100g": 1.7,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ]
+  },
+  {
+    "food_code": "cherry",
+    "name_zh": "樱桃",
+    "aliases_json": [
+      "车厘子"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 062902",
+    "common_units_json": [
+      "100g",
+      "1把"
+    ],
+    "calories_per_100g": 46,
+    "protein_per_100g": 1.1,
+    "carbs_per_100g": 10.2,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 0.3,
+    "sodium_per_100g": 8,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ]
+  },
+  {
+    "food_code": "pomegranate",
+    "name_zh": "石榴",
+    "aliases_json": [
+      "甜石榴"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 063201x",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 72,
+    "protein_per_100g": 1.3,
+    "carbs_per_100g": 18.5,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 4.9,
+    "sodium_per_100g": 0.7,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ]
+  },
+  {
+    "food_code": "fresh_jujube",
+    "name_zh": "鲜枣",
+    "aliases_json": [
+      "冬枣",
+      "脆枣"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 062301",
+    "common_units_json": [
+      "50g",
+      "5颗"
+    ],
+    "calories_per_100g": 125,
+    "protein_per_100g": 1.1,
+    "carbs_per_100g": 30.5,
+    "fat_per_100g": 0.3,
+    "fiber_per_100g": 1.9,
+    "sodium_per_100g": 1.2,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar",
+      "higher_glycemic_load"
+    ]
+  },
+  {
+    "food_code": "lemon",
+    "name_zh": "柠檬",
+    "aliases_json": [
+      "黄柠檬"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 064302",
+    "common_units_json": [
+      "50g",
+      "半个"
+    ],
+    "calories_per_100g": 37,
+    "protein_per_100g": 1.1,
+    "carbs_per_100g": 6.2,
+    "fat_per_100g": 1.2,
+    "fiber_per_100g": 1.3,
+    "sodium_per_100g": 1.1,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": []
+  },
+  {
+    "food_code": "avocado",
+    "name_zh": "牛油果",
+    "aliases_json": [
+      "鳄梨"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 061227",
+    "common_units_json": [
+      "100g",
+      "1个"
+    ],
+    "calories_per_100g": 171,
+    "protein_per_100g": 2,
+    "carbs_per_100g": 7.4,
+    "fat_per_100g": 15.3,
+    "fiber_per_100g": 2.1,
+    "sodium_per_100g": 10,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "high_fat"
+    ]
+  },
+  {
+    "food_code": "pineapple",
+    "name_zh": "菠萝",
+    "aliases_json": [
+      "凤梨"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 065002",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 44,
+    "protein_per_100g": 0.5,
+    "carbs_per_100g": 10.8,
+    "fat_per_100g": 0.1,
+    "fiber_per_100g": 1.3,
+    "sodium_per_100g": 0.8,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar"
+    ]
+  },
+  {
+    "food_code": "lychee",
+    "name_zh": "荔枝",
+    "aliases_json": [
+      "鲜荔枝"
+    ],
+    "category": "FRUIT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 065010",
+    "common_units_json": [
+      "100g",
+      "5颗"
+    ],
+    "calories_per_100g": 71,
+    "protein_per_100g": 0.9,
+    "carbs_per_100g": 16.6,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 0.5,
+    "sodium_per_100g": 1.7,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "contains_natural_sugar",
+      "higher_glycemic_load"
+    ]
+  },
+  {
+    "food_code": "lean_beef",
+    "name_zh": "瘦牛肉",
+    "aliases_json": [
+      "牛瘦肉"
+    ],
+    "category": "MEAT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 082108x；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 113,
+    "protein_per_100g": 21.3,
+    "carbs_per_100g": 1.3,
+    "fat_per_100g": 2.5,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 64.1,
+    "purine_per_100g": 124.8,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "animal_protein",
+      "moderate_purine"
+    ]
+  },
+  {
+    "food_code": "beef_shank",
+    "name_zh": "牛腱肉",
+    "aliases_json": [
+      "牛腱子",
+      "酱牛肉食材"
+    ],
+    "category": "MEAT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 082104",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 98,
+    "protein_per_100g": 20.1,
+    "carbs_per_100g": 2.2,
+    "fat_per_100g": 1,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 85.3,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "animal_protein"
+    ]
+  },
+  {
+    "food_code": "beef_tenderloin",
+    "name_zh": "牛里脊",
+    "aliases_json": [
+      "牛柳",
+      "菲力牛排"
+    ],
+    "category": "MEAT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 082105",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 107,
+    "protein_per_100g": 22.2,
+    "carbs_per_100g": 2.4,
+    "fat_per_100g": 0.9,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 75.1,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "animal_protein"
+    ]
+  },
+  {
+    "food_code": "beef_brisket",
+    "name_zh": "牛腩",
+    "aliases_json": [
+      "牛肉腹部肉"
+    ],
+    "category": "MEAT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 082116",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 332,
+    "protein_per_100g": 17.1,
+    "carbs_per_100g": 0,
+    "fat_per_100g": 29.3,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": null,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "animal_protein",
+      "high_fat"
+    ]
+  },
+  {
+    "food_code": "pork_belly",
+    "name_zh": "猪五花肉",
+    "aliases_json": [
+      "五花肉",
+      "奶脯肉"
+    ],
+    "category": "MEAT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 081107",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 349,
+    "protein_per_100g": 7.7,
+    "carbs_per_100g": 0,
+    "fat_per_100g": 35.3,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 36.7,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "animal_protein",
+      "high_fat"
+    ]
+  },
+  {
+    "food_code": "pork_liver",
+    "name_zh": "猪肝",
+    "aliases_json": [
+      "鲜猪肝"
+    ],
+    "category": "MEAT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 081214；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "50g",
+      "1份"
+    ],
+    "calories_per_100g": 126,
+    "protein_per_100g": 19.2,
+    "carbs_per_100g": 1.8,
+    "fat_per_100g": 4.7,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 68.6,
+    "purine_per_100g": 289,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "organ_meat",
+      "high_purine"
+    ]
+  },
+  {
+    "food_code": "pork_trotter",
+    "name_zh": "猪蹄",
+    "aliases_json": [
+      "猪脚",
+      "蹄髈"
+    ],
+    "category": "MEAT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 081116",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 260,
+    "protein_per_100g": 22.6,
+    "carbs_per_100g": 0,
+    "fat_per_100g": 18.8,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 101,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "animal_protein",
+      "high_fat"
+    ]
+  },
+  {
+    "food_code": "chicken_drumstick",
+    "name_zh": "鸡腿肉",
+    "aliases_json": [
+      "鸡全腿",
+      "琵琶腿"
+    ],
+    "category": "MEAT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 091113；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1只"
+    ],
+    "calories_per_100g": 146,
+    "protein_per_100g": 20.2,
+    "carbs_per_100g": 0,
+    "fat_per_100g": 7.2,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 73.6,
+    "purine_per_100g": 148.9,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "animal_protein",
+      "moderate_purine"
+    ]
+  },
+  {
+    "food_code": "chicken_wing",
+    "name_zh": "鸡翅",
+    "aliases_json": [
+      "鸡中翅",
+      "鸡翅中"
+    ],
+    "category": "MEAT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 091114",
+    "common_units_json": [
+      "100g",
+      "2个"
+    ],
+    "calories_per_100g": 202,
+    "protein_per_100g": 19,
+    "carbs_per_100g": 5.5,
+    "fat_per_100g": 11.5,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 50.8,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "animal_protein"
+    ]
+  },
+  {
+    "food_code": "chicken_liver",
+    "name_zh": "鸡肝",
+    "aliases_json": [
+      "鲜鸡肝"
+    ],
+    "category": "MEAT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 091201；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "50g",
+      "1份"
+    ],
+    "calories_per_100g": 121,
+    "protein_per_100g": 16.6,
+    "carbs_per_100g": 2.8,
+    "fat_per_100g": 4.8,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 92,
+    "purine_per_100g": 243,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "organ_meat",
+      "high_purine"
+    ]
+  },
+  {
+    "food_code": "duck_meat",
+    "name_zh": "鸭肉",
+    "aliases_json": [
+      "肉鸭",
+      "老鸭"
+    ],
+    "category": "MEAT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 092101x",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 240,
+    "protein_per_100g": 15.5,
+    "carbs_per_100g": 0.2,
+    "fat_per_100g": 19.7,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 69,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "animal_protein",
+      "high_fat"
+    ]
+  },
+  {
+    "food_code": "duck_breast",
+    "name_zh": "鸭胸肉",
+    "aliases_json": [
+      "鸭胸脯肉"
+    ],
+    "category": "MEAT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 092104",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 90,
+    "protein_per_100g": 15,
+    "carbs_per_100g": 4,
+    "fat_per_100g": 1.5,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 60.2,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "animal_protein"
+    ]
+  },
+  {
+    "food_code": "lean_lamb",
+    "name_zh": "瘦羊肉",
+    "aliases_json": [
+      "羊瘦肉",
+      "羊后腿肉"
+    ],
+    "category": "MEAT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 083101x；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 139,
+    "protein_per_100g": 18.5,
+    "carbs_per_100g": 1.6,
+    "fat_per_100g": 6.5,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 89.9,
+    "purine_per_100g": 127.5,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "animal_protein",
+      "moderate_purine"
+    ]
+  },
+  {
+    "food_code": "rabbit_meat",
+    "name_zh": "兔肉",
+    "aliases_json": [
+      "鲜兔肉"
+    ],
+    "category": "MEAT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 089004",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 102,
+    "protein_per_100g": 19.7,
+    "carbs_per_100g": 0.9,
+    "fat_per_100g": 2.2,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 45.1,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "animal_protein"
+    ]
+  },
+  {
+    "food_code": "cod",
+    "name_zh": "鳕鱼",
+    "aliases_json": [
+      "银鳕鱼",
+      "明太鱼"
+    ],
+    "category": "SEAFOOD",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 121239；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 88,
+    "protein_per_100g": 20.4,
+    "carbs_per_100g": 0.5,
+    "fat_per_100g": 0.5,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 130.3,
+    "purine_per_100g": 110.3,
+    "allergen_tags_json": [
+      "seafood"
+    ],
+    "risk_tags_json": [
+      "seafood",
+      "moderate_purine"
+    ]
+  },
+  {
+    "food_code": "sea_bass",
+    "name_zh": "鲈鱼",
+    "aliases_json": [
+      "海鲈鱼",
+      "清蒸鲈鱼食材"
+    ],
+    "category": "SEAFOOD",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 121226",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 105,
+    "protein_per_100g": 18.6,
+    "carbs_per_100g": 0,
+    "fat_per_100g": 3.4,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 144.1,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "seafood"
+    ],
+    "risk_tags_json": [
+      "seafood"
+    ]
+  },
+  {
+    "food_code": "hairtail",
+    "name_zh": "带鱼",
+    "aliases_json": [
+      "刀鱼",
+      "白带鱼"
+    ],
+    "category": "SEAFOOD",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 121203",
+    "common_units_json": [
+      "100g",
+      "1段"
+    ],
+    "calories_per_100g": 127,
+    "protein_per_100g": 17.7,
+    "carbs_per_100g": 3.1,
+    "fat_per_100g": 4.9,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 150.1,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "seafood"
+    ],
+    "risk_tags_json": [
+      "seafood"
+    ]
+  },
+  {
+    "food_code": "grass_carp",
+    "name_zh": "草鱼",
+    "aliases_json": [
+      "鲩鱼"
+    ],
+    "category": "SEAFOOD",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 121102；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 113,
+    "protein_per_100g": 16.6,
+    "carbs_per_100g": 0,
+    "fat_per_100g": 5.2,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 46,
+    "purine_per_100g": 103.2,
+    "allergen_tags_json": [
+      "seafood"
+    ],
+    "risk_tags_json": [
+      "seafood",
+      "moderate_purine"
+    ]
+  },
+  {
+    "food_code": "crucian_carp",
+    "name_zh": "鲫鱼",
+    "aliases_json": [
+      "喜头鱼"
+    ],
+    "category": "SEAFOOD",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 121123",
+    "common_units_json": [
+      "100g",
+      "1条"
+    ],
+    "calories_per_100g": 108,
+    "protein_per_100g": 17.1,
+    "carbs_per_100g": 3.8,
+    "fat_per_100g": 2.7,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 41.2,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "seafood"
+    ],
+    "risk_tags_json": [
+      "seafood"
+    ]
+  },
+  {
+    "food_code": "tuna",
+    "name_zh": "金枪鱼",
+    "aliases_json": [
+      "吞拿鱼"
+    ],
+    "category": "SEAFOOD",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 121262；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 102,
+    "protein_per_100g": 23.7,
+    "carbs_per_100g": 1.1,
+    "fat_per_100g": 0.3,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 55.5,
+    "purine_per_100g": 157.2,
+    "allergen_tags_json": [
+      "seafood"
+    ],
+    "risk_tags_json": [
+      "seafood",
+      "moderate_purine"
+    ]
+  },
+  {
+    "food_code": "eel",
+    "name_zh": "鳗鱼",
+    "aliases_json": [
+      "河鳗",
+      "鳗鲡"
+    ],
+    "category": "SEAFOOD",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 121127",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 181,
+    "protein_per_100g": 18.6,
+    "carbs_per_100g": 2.3,
+    "fat_per_100g": 10.8,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 58.8,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "seafood"
+    ],
+    "risk_tags_json": [
+      "seafood"
+    ]
+  },
+  {
+    "food_code": "scallop",
+    "name_zh": "扇贝",
+    "aliases_json": [
+      "鲜扇贝",
+      "带子"
+    ],
+    "category": "SEAFOOD",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 124111；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "4只"
+    ],
+    "calories_per_100g": 60,
+    "protein_per_100g": 11.1,
+    "carbs_per_100g": 2.6,
+    "fat_per_100g": 0.6,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 339,
+    "purine_per_100g": 76.5,
+    "allergen_tags_json": [
+      "seafood",
+      "shellfish"
+    ],
+    "risk_tags_json": [
+      "seafood",
+      "shellfish",
+      "high_sodium"
+    ]
+  },
+  {
+    "food_code": "clam",
+    "name_zh": "花蛤",
+    "aliases_json": [
+      "蛤蜊",
+      "花甲"
+    ],
+    "category": "SEAFOOD",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 124202",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 45,
+    "protein_per_100g": 7.7,
+    "carbs_per_100g": 2.2,
+    "fat_per_100g": 0.6,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 309,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "seafood",
+      "shellfish"
+    ],
+    "risk_tags_json": [
+      "seafood",
+      "shellfish",
+      "high_sodium"
+    ]
+  },
+  {
+    "food_code": "oyster",
+    "name_zh": "牡蛎",
+    "aliases_json": [
+      "生蚝",
+      "海蛎子"
+    ],
+    "category": "SEAFOOD",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 124108；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "4只"
+    ],
+    "calories_per_100g": 73,
+    "protein_per_100g": 5.3,
+    "carbs_per_100g": 8.2,
+    "fat_per_100g": 2.1,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 462.1,
+    "purine_per_100g": 122,
+    "allergen_tags_json": [
+      "seafood",
+      "shellfish"
+    ],
+    "risk_tags_json": [
+      "seafood",
+      "shellfish",
+      "high_sodium",
+      "moderate_purine"
+    ]
+  },
+  {
+    "food_code": "squid",
+    "name_zh": "鱿鱼",
+    "aliases_json": [
+      "鲜鱿鱼",
+      "枪乌贼"
+    ],
+    "category": "SEAFOOD",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 129008",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 84,
+    "protein_per_100g": 17.4,
+    "carbs_per_100g": 0,
+    "fat_per_100g": 1.6,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 110,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "seafood",
+      "shellfish"
+    ],
+    "risk_tags_json": [
+      "seafood"
+    ]
+  },
+  {
+    "food_code": "river_crab",
+    "name_zh": "河蟹",
+    "aliases_json": [
+      "大闸蟹",
+      "螃蟹"
+    ],
+    "category": "SEAFOOD",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 123002；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1只"
+    ],
+    "calories_per_100g": 103,
+    "protein_per_100g": 17.5,
+    "carbs_per_100g": 2.3,
+    "fat_per_100g": 2.6,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 193.5,
+    "purine_per_100g": 147.7,
+    "allergen_tags_json": [
+      "seafood",
+      "shellfish"
+    ],
+    "risk_tags_json": [
+      "seafood",
+      "shellfish",
+      "moderate_purine"
+    ]
+  },
+  {
+    "food_code": "swimming_crab",
+    "name_zh": "梭子蟹",
+    "aliases_json": [
+      "海蟹"
+    ],
+    "category": "SEAFOOD",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 123004",
+    "common_units_json": [
+      "100g",
+      "1只"
+    ],
+    "calories_per_100g": 95,
+    "protein_per_100g": 15.9,
+    "carbs_per_100g": 0.9,
+    "fat_per_100g": 3.1,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 481.4,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "seafood",
+      "shellfish"
+    ],
+    "risk_tags_json": [
+      "seafood",
+      "shellfish",
+      "high_sodium"
+    ]
+  },
+  {
+    "food_code": "abalone",
+    "name_zh": "鲍鱼",
+    "aliases_json": [
+      "鲜鲍鱼"
+    ],
+    "category": "SEAFOOD",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 124101",
+    "common_units_json": [
+      "100g",
+      "2只"
+    ],
+    "calories_per_100g": 84,
+    "protein_per_100g": 12.6,
+    "carbs_per_100g": 6.6,
+    "fat_per_100g": 0.8,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 2011.7,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "seafood",
+      "shellfish"
+    ],
+    "risk_tags_json": [
+      "seafood",
+      "shellfish",
+      "high_sodium"
+    ]
+  },
+  {
+    "food_code": "sea_cucumber",
+    "name_zh": "海参",
+    "aliases_json": [
+      "鲜海参",
+      "刺参"
+    ],
+    "category": "SEAFOOD",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 129001",
+    "common_units_json": [
+      "50g",
+      "1根"
+    ],
+    "calories_per_100g": 78,
+    "protein_per_100g": 16.5,
+    "carbs_per_100g": 2.5,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 502.9,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "seafood"
+    ],
+    "risk_tags_json": [
+      "seafood",
+      "high_sodium"
+    ]
+  },
+  {
+    "food_code": "dried_tofu",
+    "name_zh": "豆腐干",
+    "aliases_json": [
+      "香干",
+      "五香豆干"
+    ],
+    "category": "SOY",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 031510x",
+    "common_units_json": [
+      "50g",
+      "2片"
+    ],
+    "calories_per_100g": 197,
+    "protein_per_100g": 14.9,
+    "carbs_per_100g": 9.6,
+    "fat_per_100g": 11.3,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 329,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "soy"
+    ],
+    "risk_tags_json": [
+      "soy",
+      "plant_protein",
+      "high_sodium"
+    ]
+  },
+  {
+    "food_code": "shredded_tofu",
+    "name_zh": "豆腐丝",
+    "aliases_json": [
+      "干丝"
+    ],
+    "category": "SOY",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 031501",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 203,
+    "protein_per_100g": 21.5,
+    "carbs_per_100g": 6.2,
+    "fat_per_100g": 10.5,
+    "fiber_per_100g": 1.1,
+    "sodium_per_100g": 20.6,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "soy"
+    ],
+    "risk_tags_json": [
+      "soy",
+      "plant_protein"
+    ]
+  },
+  {
+    "food_code": "tofu_skin",
+    "name_zh": "千张",
+    "aliases_json": [
+      "豆腐皮",
+      "百叶"
+    ],
+    "category": "SOY",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 031527",
+    "common_units_json": [
+      "50g",
+      "1张"
+    ],
+    "calories_per_100g": 447,
+    "protein_per_100g": 51.6,
+    "carbs_per_100g": 12.5,
+    "fat_per_100g": 23,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 7.4,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "soy"
+    ],
+    "risk_tags_json": [
+      "soy",
+      "plant_protein"
+    ]
+  },
+  {
+    "food_code": "yuba",
+    "name_zh": "腐竹",
+    "aliases_json": [
+      "豆皮",
+      "干腐竹"
+    ],
+    "category": "SOY",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 031507",
+    "common_units_json": [
+      "30g",
+      "1份"
+    ],
+    "calories_per_100g": 461,
+    "protein_per_100g": 44.6,
+    "carbs_per_100g": 22.3,
+    "fat_per_100g": 21.7,
+    "fiber_per_100g": 1,
+    "sodium_per_100g": 26.5,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "soy"
+    ],
+    "risk_tags_json": [
+      "soy",
+      "plant_protein"
+    ]
+  },
+  {
+    "food_code": "edamame",
+    "name_zh": "毛豆",
+    "aliases_json": [
+      "鲜毛豆",
+      "青豆"
+    ],
+    "category": "SOY",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 042109",
+    "common_units_json": [
+      "100g",
+      "1碗"
+    ],
+    "calories_per_100g": 131,
+    "protein_per_100g": 13.1,
+    "carbs_per_100g": 10.5,
+    "fat_per_100g": 5,
+    "fiber_per_100g": 4,
+    "sodium_per_100g": 3.9,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "soy"
+    ],
+    "risk_tags_json": [
+      "soy",
+      "plant_protein"
+    ]
+  },
+  {
+    "food_code": "soybean_dried",
+    "name_zh": "黄豆",
+    "aliases_json": [
+      "干大豆"
+    ],
+    "category": "SOY",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 031101；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "30g",
+      "1份"
+    ],
+    "calories_per_100g": 390,
+    "protein_per_100g": 35,
+    "carbs_per_100g": 34.2,
+    "fat_per_100g": 16,
+    "fiber_per_100g": 15.5,
+    "sodium_per_100g": 2.2,
+    "purine_per_100g": 172.5,
+    "allergen_tags_json": [
+      "soy"
+    ],
+    "risk_tags_json": [
+      "soy",
+      "plant_protein",
+      "high_purine"
+    ]
+  },
+  {
+    "food_code": "mung_bean",
+    "name_zh": "绿豆",
+    "aliases_json": [
+      "干绿豆"
+    ],
+    "category": "SOY",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 032101",
+    "common_units_json": [
+      "30g",
+      "1份"
+    ],
+    "calories_per_100g": 329,
+    "protein_per_100g": 21.6,
+    "carbs_per_100g": 62,
+    "fat_per_100g": 0.8,
+    "fiber_per_100g": 6.4,
+    "sodium_per_100g": 3.2,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "plant_protein"
+    ]
+  },
+  {
+    "food_code": "adzuki_bean",
+    "name_zh": "赤小豆",
+    "aliases_json": [
+      "红豆",
+      "红小豆"
+    ],
+    "category": "SOY",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 033101",
+    "common_units_json": [
+      "30g",
+      "1份"
+    ],
+    "calories_per_100g": 324,
+    "protein_per_100g": 20.2,
+    "carbs_per_100g": 63.4,
+    "fat_per_100g": 0.6,
+    "fiber_per_100g": 7.7,
+    "sodium_per_100g": 2.2,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "plant_protein"
+    ]
+  },
+  {
+    "food_code": "black_soybean",
+    "name_zh": "黑豆",
+    "aliases_json": [
+      "黑大豆"
+    ],
+    "category": "SOY",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 031102",
+    "common_units_json": [
+      "30g",
+      "1份"
+    ],
+    "calories_per_100g": 401,
+    "protein_per_100g": 36,
+    "carbs_per_100g": 33.6,
+    "fat_per_100g": 15.9,
+    "fiber_per_100g": 10.2,
+    "sodium_per_100g": 3,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "soy"
+    ],
+    "risk_tags_json": [
+      "soy",
+      "plant_protein"
+    ]
+  },
+  {
+    "food_code": "whole_milk",
+    "name_zh": "纯牛奶",
+    "aliases_json": [
+      "全脂牛奶",
+      "鲜牛奶"
+    ],
+    "category": "DAIRY",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 101101x；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "250ml",
+      "1盒"
+    ],
+    "calories_per_100g": 65,
+    "protein_per_100g": 3.3,
+    "carbs_per_100g": 4.9,
+    "fat_per_100g": 3.6,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 63.7,
+    "purine_per_100g": 0.6,
+    "allergen_tags_json": [
+      "dairy"
+    ],
+    "risk_tags_json": [
+      "dairy"
+    ]
+  },
+  {
+    "food_code": "low_fat_milk",
+    "name_zh": "低脂牛奶",
+    "aliases_json": [
+      "部分脱脂奶"
+    ],
+    "category": "DAIRY",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 101152x",
+    "common_units_json": [
+      "250ml",
+      "1盒"
+    ],
+    "calories_per_100g": 47,
+    "protein_per_100g": 3.5,
+    "carbs_per_100g": 4.8,
+    "fat_per_100g": 1.5,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 80.1,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "dairy"
+    ],
+    "risk_tags_json": [
+      "dairy"
+    ]
+  },
+  {
+    "food_code": "cheese",
+    "name_zh": "奶酪",
+    "aliases_json": [
+      "干酪",
+      "芝士"
+    ],
+    "category": "DAIRY",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 104001；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "30g",
+      "2片"
+    ],
+    "calories_per_100g": 328,
+    "protein_per_100g": 25.7,
+    "carbs_per_100g": 3.5,
+    "fat_per_100g": 23.5,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 584.6,
+    "purine_per_100g": 8,
+    "allergen_tags_json": [
+      "dairy"
+    ],
+    "risk_tags_json": [
+      "dairy",
+      "high_sodium",
+      "high_fat"
+    ]
+  },
+  {
+    "food_code": "butter",
+    "name_zh": "黄油",
+    "aliases_json": [
+      "牛油"
+    ],
+    "category": "DAIRY",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 105004",
+    "common_units_json": [
+      "10g",
+      "1小块"
+    ],
+    "calories_per_100g": 888,
+    "protein_per_100g": 1.4,
+    "carbs_per_100g": 0,
+    "fat_per_100g": 98,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 40.3,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "dairy"
+    ],
+    "risk_tags_json": [
+      "dairy",
+      "high_fat"
+    ]
+  },
+  {
+    "food_code": "low_fat_yogurt",
+    "name_zh": "低脂酸奶",
+    "aliases_json": [
+      "低脂发酵乳"
+    ],
+    "category": "DAIRY",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 103004；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1杯"
+    ],
+    "calories_per_100g": 64,
+    "protein_per_100g": 2.7,
+    "carbs_per_100g": 9,
+    "fat_per_100g": 1.9,
+    "fiber_per_100g": null,
+    "sodium_per_100g": 13,
+    "purine_per_100g": 7,
+    "allergen_tags_json": [
+      "dairy"
+    ],
+    "risk_tags_json": [
+      "dairy"
+    ]
+  },
+  {
+    "food_code": "chicken_egg",
+    "name_zh": "鸡蛋",
+    "aliases_json": [
+      "全蛋",
+      "柴鸡蛋"
+    ],
+    "category": "EGG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 111101x；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "55g",
+      "1个"
+    ],
+    "calories_per_100g": 139,
+    "protein_per_100g": 13.1,
+    "carbs_per_100g": 2.4,
+    "fat_per_100g": 8.6,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 131.5,
+    "purine_per_100g": 0,
+    "allergen_tags_json": [
+      "egg"
+    ],
+    "risk_tags_json": [
+      "animal_protein"
+    ]
+  },
+  {
+    "food_code": "egg_white",
+    "name_zh": "鸡蛋白",
+    "aliases_json": [
+      "鸡蛋清",
+      "蛋白"
+    ],
+    "category": "EGG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 111105",
+    "common_units_json": [
+      "35g",
+      "1个量"
+    ],
+    "calories_per_100g": 60,
+    "protein_per_100g": 11.6,
+    "carbs_per_100g": 3.1,
+    "fat_per_100g": 0.1,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 79.4,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "egg"
+    ],
+    "risk_tags_json": [
+      "animal_protein"
+    ]
+  },
+  {
+    "food_code": "egg_yolk",
+    "name_zh": "鸡蛋黄",
+    "aliases_json": [
+      "蛋黄"
+    ],
+    "category": "EGG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 111107",
+    "common_units_json": [
+      "20g",
+      "1个量"
+    ],
+    "calories_per_100g": 328,
+    "protein_per_100g": 15.2,
+    "carbs_per_100g": 3.4,
+    "fat_per_100g": 28.2,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 54.9,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "egg"
+    ],
+    "risk_tags_json": [
+      "animal_protein",
+      "high_fat"
+    ]
+  },
+  {
+    "food_code": "duck_egg",
+    "name_zh": "鸭蛋",
+    "aliases_json": [
+      "鲜鸭蛋"
+    ],
+    "category": "EGG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 112101",
+    "common_units_json": [
+      "65g",
+      "1个"
+    ],
+    "calories_per_100g": 180,
+    "protein_per_100g": 12.6,
+    "carbs_per_100g": 3.1,
+    "fat_per_100g": 13,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 106,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "egg"
+    ],
+    "risk_tags_json": [
+      "animal_protein"
+    ]
+  },
+  {
+    "food_code": "quail_egg",
+    "name_zh": "鹌鹑蛋",
+    "aliases_json": [
+      "鲜鹌鹑蛋"
+    ],
+    "category": "EGG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 114101",
+    "common_units_json": [
+      "30g",
+      "3个"
+    ],
+    "calories_per_100g": 160,
+    "protein_per_100g": 12.8,
+    "carbs_per_100g": 2.1,
+    "fat_per_100g": 11.1,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 106.6,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "egg"
+    ],
+    "risk_tags_json": [
+      "animal_protein"
+    ]
+  },
+  {
+    "food_code": "salted_duck_egg",
+    "name_zh": "咸鸭蛋",
+    "aliases_json": [
+      "熟咸鸭蛋"
+    ],
+    "category": "EGG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 112203",
+    "common_units_json": [
+      "60g",
+      "1个"
+    ],
+    "calories_per_100g": 177,
+    "protein_per_100g": 13.8,
+    "carbs_per_100g": 0,
+    "fat_per_100g": 13.5,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 1131,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "egg"
+    ],
+    "risk_tags_json": [
+      "high_sodium",
+      "animal_protein"
+    ]
+  },
+  {
+    "food_code": "century_egg",
+    "name_zh": "松花蛋",
+    "aliases_json": [
+      "皮蛋",
+      "变蛋"
+    ],
+    "category": "EGG",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 112201",
+    "common_units_json": [
+      "60g",
+      "1个"
+    ],
+    "calories_per_100g": 171,
+    "protein_per_100g": 14.2,
+    "carbs_per_100g": 4.5,
+    "fat_per_100g": 10.7,
+    "fiber_per_100g": 0,
+    "sodium_per_100g": 542.7,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "egg"
+    ],
+    "risk_tags_json": [
+      "high_sodium",
+      "animal_protein"
+    ]
+  },
+  {
+    "food_code": "walnut",
+    "name_zh": "核桃",
+    "aliases_json": [
+      "干核桃",
+      "核桃仁"
+    ],
+    "category": "NUT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 071004；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "20g",
+      "2个"
+    ],
+    "calories_per_100g": 646,
+    "protein_per_100g": 14.9,
+    "carbs_per_100g": 19.1,
+    "fat_per_100g": 58.8,
+    "fiber_per_100g": 9.5,
+    "sodium_per_100g": 6.4,
+    "purine_per_100g": 19.6,
+    "allergen_tags_json": [
+      "tree_nut"
+    ],
+    "risk_tags_json": [
+      "high_fat",
+      "high_fiber"
+    ]
+  },
+  {
+    "food_code": "almond",
+    "name_zh": "巴旦木",
+    "aliases_json": [
+      "扁桃仁",
+      "美国大杏仁"
+    ],
+    "category": "NUT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 071017；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "20g",
+      "15颗"
+    ],
+    "calories_per_100g": 596,
+    "protein_per_100g": 21.3,
+    "carbs_per_100g": 19.7,
+    "fat_per_100g": 50.6,
+    "fiber_per_100g": 11.8,
+    "sodium_per_100g": 1,
+    "purine_per_100g": 31.4,
+    "allergen_tags_json": [
+      "tree_nut"
+    ],
+    "risk_tags_json": [
+      "high_fat",
+      "high_fiber"
+    ]
+  },
+  {
+    "food_code": "peanut",
+    "name_zh": "花生仁",
+    "aliases_json": [
+      "花生",
+      "生花生",
+      "长生果"
+    ],
+    "category": "NUT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 072004；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "25g",
+      "1小把"
+    ],
+    "calories_per_100g": 574,
+    "protein_per_100g": 24.8,
+    "carbs_per_100g": 21.7,
+    "fat_per_100g": 44.3,
+    "fiber_per_100g": 5.5,
+    "sodium_per_100g": 3.6,
+    "purine_per_100g": 49.1,
+    "allergen_tags_json": [
+      "peanut"
+    ],
+    "risk_tags_json": [
+      "high_fat"
+    ]
+  },
+  {
+    "food_code": "cashew",
+    "name_zh": "腰果",
+    "aliases_json": [
+      "熟腰果"
+    ],
+    "category": "NUT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 071036",
+    "common_units_json": [
+      "20g",
+      "10颗"
+    ],
+    "calories_per_100g": 615,
+    "protein_per_100g": 24,
+    "carbs_per_100g": 20.4,
+    "fat_per_100g": 50.9,
+    "fiber_per_100g": 10.4,
+    "sodium_per_100g": 35.7,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "tree_nut"
+    ],
+    "risk_tags_json": [
+      "high_fat",
+      "high_fiber"
+    ]
+  },
+  {
+    "food_code": "pistachio",
+    "name_zh": "开心果",
+    "aliases_json": [
+      "熟开心果"
+    ],
+    "category": "NUT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 071039",
+    "common_units_json": [
+      "20g",
+      "15颗"
+    ],
+    "calories_per_100g": 631,
+    "protein_per_100g": 20.6,
+    "carbs_per_100g": 21.9,
+    "fat_per_100g": 53,
+    "fiber_per_100g": 8.2,
+    "sodium_per_100g": 756.4,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "tree_nut"
+    ],
+    "risk_tags_json": [
+      "high_fat",
+      "high_sodium"
+    ]
+  },
+  {
+    "food_code": "black_sesame",
+    "name_zh": "黑芝麻",
+    "aliases_json": [
+      "芝麻"
+    ],
+    "category": "NUT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 072017",
+    "common_units_json": [
+      "10g",
+      "1勺"
+    ],
+    "calories_per_100g": 559,
+    "protein_per_100g": 19.1,
+    "carbs_per_100g": 24,
+    "fat_per_100g": 46.1,
+    "fiber_per_100g": 14,
+    "sodium_per_100g": 8.3,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "sesame"
+    ],
+    "risk_tags_json": [
+      "high_fat",
+      "high_fiber"
+    ]
+  },
+  {
+    "food_code": "sunflower_seed",
+    "name_zh": "葵花子仁",
+    "aliases_json": [
+      "瓜子仁"
+    ],
+    "category": "NUT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 072008",
+    "common_units_json": [
+      "20g",
+      "1把"
+    ],
+    "calories_per_100g": 615,
+    "protein_per_100g": 19.1,
+    "carbs_per_100g": 16.7,
+    "fat_per_100g": 53.4,
+    "fiber_per_100g": 4.5,
+    "sodium_per_100g": 5,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "high_fat"
+    ]
+  },
+  {
+    "food_code": "pumpkin_seed",
+    "name_zh": "南瓜子仁",
+    "aliases_json": [
+      "白瓜子仁"
+    ],
+    "category": "NUT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 072012",
+    "common_units_json": [
+      "20g",
+      "1把"
+    ],
+    "calories_per_100g": 576,
+    "protein_per_100g": 33.2,
+    "carbs_per_100g": 4.9,
+    "fat_per_100g": 48.1,
+    "fiber_per_100g": 4.9,
+    "sodium_per_100g": 20.6,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "high_fat"
+    ]
+  },
+  {
+    "food_code": "chestnut",
+    "name_zh": "板栗",
+    "aliases_json": [
+      "栗子",
+      "糖炒栗子食材"
+    ],
+    "category": "NUT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 071008",
+    "common_units_json": [
+      "50g",
+      "5颗"
+    ],
+    "calories_per_100g": 188,
+    "protein_per_100g": 4.2,
+    "carbs_per_100g": 42.2,
+    "fat_per_100g": 0.7,
+    "fiber_per_100g": 1.7,
+    "sodium_per_100g": 13.9,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": []
+  },
+  {
+    "food_code": "pine_nut",
+    "name_zh": "松子仁",
+    "aliases_json": [
+      "红松子"
+    ],
+    "category": "NUT",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 071013",
+    "common_units_json": [
+      "15g",
+      "1小把"
+    ],
+    "calories_per_100g": 718,
+    "protein_per_100g": 13.4,
+    "carbs_per_100g": 12.2,
+    "fat_per_100g": 70.6,
+    "fiber_per_100g": 10,
+    "sodium_per_100g": 10.1,
+    "purine_per_100g": null,
+    "allergen_tags_json": [
+      "tree_nut"
+    ],
+    "risk_tags_json": [
+      "high_fat",
+      "high_fiber"
+    ]
+  },
+  {
+    "food_code": "shiitake_fresh",
+    "name_zh": "鲜香菇",
+    "aliases_json": [
+      "香菇",
+      "冬菇"
+    ],
+    "category": "FUNGI",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 051019",
+    "common_units_json": [
+      "100g",
+      "4朵"
+    ],
+    "calories_per_100g": 26,
+    "protein_per_100g": 2.2,
+    "carbs_per_100g": 5.2,
+    "fat_per_100g": 0.3,
+    "fiber_per_100g": 3.3,
+    "sodium_per_100g": 1.4,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "shiitake_dried",
+    "name_zh": "干香菇",
+    "aliases_json": [
+      "花菇干"
+    ],
+    "category": "FUNGI",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 051020",
+    "common_units_json": [
+      "15g",
+      "3朵"
+    ],
+    "calories_per_100g": 274,
+    "protein_per_100g": 20,
+    "carbs_per_100g": 61.7,
+    "fat_per_100g": 1.2,
+    "fiber_per_100g": 31.6,
+    "sodium_per_100g": 11.2,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "high_fiber"
+    ]
+  },
+  {
+    "food_code": "enoki_mushroom",
+    "name_zh": "金针菇",
+    "aliases_json": [
+      "鲜金针菇"
+    ],
+    "category": "FUNGI",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 051008",
+    "common_units_json": [
+      "100g",
+      "1把"
+    ],
+    "calories_per_100g": 32,
+    "protein_per_100g": 2.4,
+    "carbs_per_100g": 6,
+    "fat_per_100g": 0.4,
+    "fiber_per_100g": 2.7,
+    "sodium_per_100g": 4.3,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "oyster_mushroom",
+    "name_zh": "平菇",
+    "aliases_json": [
+      "鲜平菇",
+      "凤尾菇"
+    ],
+    "category": "FUNGI",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 051015",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 24,
+    "protein_per_100g": 1.9,
+    "carbs_per_100g": 4.6,
+    "fat_per_100g": 0.3,
+    "fiber_per_100g": 2.3,
+    "sodium_per_100g": 3.8,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "king_oyster_mushroom",
+    "name_zh": "杏鲍菇",
+    "aliases_json": [
+      "雪茸"
+    ],
+    "category": "FUNGI",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 051051",
+    "common_units_json": [
+      "100g",
+      "1根"
+    ],
+    "calories_per_100g": 35,
+    "protein_per_100g": 1.3,
+    "carbs_per_100g": 8.3,
+    "fat_per_100g": 0.1,
+    "fiber_per_100g": 2.1,
+    "sodium_per_100g": 3.5,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "button_mushroom",
+    "name_zh": "口蘑",
+    "aliases_json": [
+      "白蘑",
+      "双孢菇干"
+    ],
+    "category": "FUNGI",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 051010",
+    "common_units_json": [
+      "30g",
+      "1把"
+    ],
+    "calories_per_100g": 277,
+    "protein_per_100g": 38.7,
+    "carbs_per_100g": 31.6,
+    "fat_per_100g": 3.3,
+    "fiber_per_100g": 17.2,
+    "sodium_per_100g": 5.2,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "high_fiber"
+    ]
+  },
+  {
+    "food_code": "white_button_mushroom",
+    "name_zh": "双孢蘑菇",
+    "aliases_json": [
+      "鲜口蘑",
+      "洋蘑菇"
+    ],
+    "category": "FUNGI",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 051017；嘌呤参考 USDA & ODS-NIH Purine Database Release 2 (2025)",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 26,
+    "protein_per_100g": 4.2,
+    "carbs_per_100g": 2.7,
+    "fat_per_100g": 0.1,
+    "fiber_per_100g": 1.5,
+    "sodium_per_100g": 2,
+    "purine_per_100g": 46.9,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "black_fungus_soaked",
+    "name_zh": "黑木耳",
+    "aliases_json": [
+      "水发木耳",
+      "云耳"
+    ],
+    "category": "FUNGI",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 051014",
+    "common_units_json": [
+      "50g",
+      "1份"
+    ],
+    "calories_per_100g": 27,
+    "protein_per_100g": 1.5,
+    "carbs_per_100g": 6,
+    "fat_per_100g": 0.2,
+    "fiber_per_100g": 2.6,
+    "sodium_per_100g": 8.5,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "tremella_dried",
+    "name_zh": "干银耳",
+    "aliases_json": [
+      "白木耳",
+      "雪耳"
+    ],
+    "category": "FUNGI",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 051024",
+    "common_units_json": [
+      "10g",
+      "1小朵"
+    ],
+    "calories_per_100g": 261,
+    "protein_per_100g": 10,
+    "carbs_per_100g": 67.3,
+    "fat_per_100g": 1.4,
+    "fiber_per_100g": 30.4,
+    "sodium_per_100g": 82.1,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "high_fiber"
+    ]
+  },
+  {
+    "food_code": "kelp_fresh",
+    "name_zh": "鲜海带",
+    "aliases_json": [
+      "海带",
+      "昆布"
+    ],
+    "category": "FUNGI",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 052002",
+    "common_units_json": [
+      "100g",
+      "1份"
+    ],
+    "calories_per_100g": 13,
+    "protein_per_100g": 1.2,
+    "carbs_per_100g": 2.1,
+    "fat_per_100g": 0.1,
+    "fiber_per_100g": 0.5,
+    "sodium_per_100g": 8.6,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "low_energy_density"
+    ]
+  },
+  {
+    "food_code": "nori_dried",
+    "name_zh": "干紫菜",
+    "aliases_json": [
+      "紫菜",
+      "坛紫菜"
+    ],
+    "category": "FUNGI",
+    "nutrition_source": "《中国食物成分表标准版（第6版）》编号 052008",
+    "common_units_json": [
+      "5g",
+      "1张"
+    ],
+    "calories_per_100g": 250,
+    "protein_per_100g": 26.7,
+    "carbs_per_100g": 44.1,
+    "fat_per_100g": 1.1,
+    "fiber_per_100g": 21.6,
+    "sodium_per_100g": 710.5,
+    "purine_per_100g": null,
+    "allergen_tags_json": [],
+    "risk_tags_json": [
+      "high_sodium",
+      "high_fiber"
+    ]
+  }
 ]

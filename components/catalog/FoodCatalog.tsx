@@ -1,5 +1,6 @@
-import React, { FormEvent, useEffect, useState } from 'react';
+import React, { FormEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CatalogAPI, CatalogCategory, CatalogFood, FoodFields, nutrients } from '../../services/catalog';
+import { Flip, gsap, useGSAP } from '../../utils/gsap';
 
 const field =
   'block w-full rounded-[12px] border border-white/10 bg-background-dark/80 px-3.5 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none focus:ring-1 focus:ring-primary/30 transition-colors';
@@ -39,12 +40,36 @@ const getCategoryVisual = (code: string, label: string): CategoryVisual => {
       badge: 'border-primary/25 bg-primary/10 text-primary',
     };
   }
-  if (/meat|poultry|egg|肉|禽|蛋/.test(key)) {
+  if (/egg|蛋/.test(key)) {
+    return {
+      icon: 'egg',
+      iconBg: 'bg-amber-400/10 border-amber-400/20',
+      iconColor: 'text-amber-300',
+      badge: 'border-amber-400/25 bg-amber-400/10 text-amber-300',
+    };
+  }
+  if (/meat|poultry|肉|禽/.test(key)) {
     return {
       icon: 'kebab_dining',
       iconBg: 'bg-[#fa5c38]/10 border-[#fa5c38]/20',
       iconColor: 'text-[#fa5c38]',
       badge: 'border-[#fa5c38]/25 bg-[#fa5c38]/10 text-[#fa5c38]',
+    };
+  }
+  if (/nut|seed|坚果|种子|核桃|芝麻/.test(key)) {
+    return {
+      icon: 'grain',
+      iconBg: 'bg-ochre/10 border-ochre/20',
+      iconColor: 'text-ochre',
+      badge: 'border-ochre/25 bg-ochre/10 text-ochre',
+    };
+  }
+  if (/fungi|mushroom|algae|菌|藻|菇|木耳|海带|紫菜/.test(key)) {
+    return {
+      icon: 'forest',
+      iconBg: 'bg-teal-400/10 border-teal-400/20',
+      iconColor: 'text-teal-300',
+      badge: 'border-teal-400/25 bg-teal-400/10 text-teal-300',
     };
   }
   if (/veg|green|蔬菜|青菜/.test(key)) {
@@ -119,6 +144,135 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [detailError, setDetailError] = useState('');
+
+  const catalogRef = useRef<HTMLElement>(null);
+  const catGroupRef = useRef<HTMLDivElement>(null);
+  const catFlipStateRef = useRef<Flip.FlipState | null>(null);
+  const reduceMotionRef = useRef(false);
+
+  const captureCatFlip = () => {
+    if (!catGroupRef.current || reduceMotionRef.current) return;
+    const targets = catGroupRef.current.querySelectorAll('[data-flip-id="catalog-cat-pill"]');
+    if (targets.length > 0) {
+      catFlipStateRef.current = Flip.getState(targets);
+    }
+  };
+
+  useLayoutEffect(() => {
+    const state = catFlipStateRef.current;
+    catFlipStateRef.current = null;
+    if (!state || !catGroupRef.current || reduceMotionRef.current) return;
+    const targets = catGroupRef.current.querySelectorAll('[data-flip-id="catalog-cat-pill"]');
+    if (targets.length === 0) return;
+
+    const ctx = gsap.context(() => {
+      Flip.from(state, {
+        targets,
+        duration: 0.36,
+        ease: 'power3.out',
+        simple: true,
+        clearProps: 'transform',
+      });
+    }, catGroupRef);
+
+    return () => ctx.revert();
+  }, [category]);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, (context) => {
+        const reduceMotion = Boolean(context.conditions?.reduceMotion);
+        reduceMotionRef.current = reduceMotion;
+        if (reduceMotion || loading || foods.length === 0) return;
+        const rows = catalogRef.current?.querySelectorAll('.catalog-food-row');
+        if (!rows || rows.length === 0) return;
+        gsap.fromTo(
+          Array.from(rows).slice(0, 14),
+          { y: 10, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.3, stagger: 0.03, ease: 'power2.out', clearProps: 'transform,opacity' }
+        );
+      });
+      return () => mm.revert();
+    },
+    { scope: catalogRef, dependencies: [loading, foods.length, query, category, revision] }
+  );
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, (context) => {
+        if (context.conditions?.reduceMotion || !detail) return;
+        const card = catalogRef.current?.querySelector('.catalog-detail-card');
+        if (!card) return;
+        const metrics = card.querySelectorAll('.catalog-metric-tile');
+        const macros = card.querySelectorAll('.catalog-macro-chip');
+        const tl = gsap.timeline();
+        tl.fromTo(
+          card,
+          { y: 12, opacity: 0, scale: 0.985 },
+          { y: 0, opacity: 1, scale: 1, duration: 0.32, ease: 'power3.out', clearProps: 'transform,opacity' },
+          0
+        );
+        if (metrics.length > 0) {
+          tl.fromTo(
+            metrics,
+            { y: 8, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.24, stagger: 0.05, ease: 'power2.out', clearProps: 'transform,opacity' },
+            0.08
+          );
+        }
+        if (macros.length > 0) {
+          tl.fromTo(
+            macros,
+            { y: 6, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.22, stagger: 0.025, ease: 'power2.out', clearProps: 'transform,opacity' },
+            0.14
+          );
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: catalogRef, dependencies: [detail?.food_code, detail] }
+  );
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, (context) => {
+        if (context.conditions?.reduceMotion || !managing) return;
+        const panel = catalogRef.current?.querySelector('.catalog-admin-panel');
+        if (panel) {
+          gsap.fromTo(
+            panel,
+            { y: -8, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.28, ease: 'power2.out', clearProps: 'transform,opacity' }
+          );
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: catalogRef, dependencies: [managing] }
+  );
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, (context) => {
+        if (context.conditions?.reduceMotion || !editor) return;
+        const form = catalogRef.current?.querySelector('.catalog-editor-form');
+        if (form) {
+          gsap.fromTo(
+            form,
+            { y: 10, opacity: 0, scale: 0.985 },
+            { y: 0, opacity: 1, scale: 1, duration: 0.28, ease: 'power2.out', clearProps: 'transform,opacity' }
+          );
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: catalogRef, dependencies: [editor] }
+  );
 
   useEffect(() => {
     let active = true;
@@ -211,7 +365,7 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
   ));
 
   return (
-    <section className="px-4 mt-2 flex flex-col gap-3.5" aria-labelledby="food-catalog-heading">
+    <section ref={catalogRef} className="px-4 mt-2 flex flex-col gap-3.5" aria-labelledby="food-catalog-heading">
       {/* Section Header matching AI Insights */}
       <div className="flex items-center justify-between px-2">
         <div className="flex items-center gap-2.5">
@@ -250,7 +404,7 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
           >
             <span className="material-symbols-outlined text-[18px] text-white/40">search</span>
             <input
-              className="min-w-0 flex-1 bg-transparent py-1 text-sm text-white placeholder:text-white/35 focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent py-1 text-sm font-serif text-white placeholder:text-white/35 focus:outline-none"
               type="search"
               value={search}
               onChange={event => setSearch(event.target.value)}
@@ -282,25 +436,31 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
               {category && (
                 <button
                   type="button"
-                  onClick={() => { changeFilter(); setCategory(''); }}
+                  onClick={() => { captureCatFlip(); changeFilter(); setCategory(''); }}
                   className="text-[11px] font-serif text-primary/80 hover:text-primary transition-colors"
                 >
                   查看全部
                 </button>
               )}
             </div>
-            <div className="flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label="食物分类">
+            <div ref={catGroupRef} className="flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label="食物分类">
               <button
                 type="button"
                 aria-pressed={category === ''}
-                onClick={() => { changeFilter(); setCategory(''); }}
-                className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-serif tracking-wide transition-all active:scale-95 ${
+                onClick={() => { if (category !== '') captureCatFlip(); changeFilter(); setCategory(''); }}
+                className={`relative shrink-0 overflow-hidden whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-serif tracking-wide transition-colors active:scale-95 ${
                   category === ''
-                    ? 'border-primary/45 bg-primary/15 font-bold text-primary shadow-glow-cyan'
+                    ? 'border-transparent font-bold text-primary'
                     : 'border-white/[0.08] bg-white/[0.03] text-white/60 hover:border-white/20 hover:text-white'
                 }`}
               >
-                全部分类
+                {category === '' && (
+                  <span
+                    data-flip-id="catalog-cat-pill"
+                    className="pointer-events-none absolute inset-0 rounded-full border border-primary/45 bg-primary/15 shadow-glow-cyan"
+                  />
+                )}
+                <span className="relative z-10">全部分类</span>
               </button>
               {categories.map(item => {
                 const active = category === item.category_code;
@@ -309,14 +469,20 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
                     key={item.category_code}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => { changeFilter(); setCategory(item.category_code); }}
-                    className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-serif tracking-wide transition-all active:scale-95 ${
+                    onClick={() => { if (category !== item.category_code) captureCatFlip(); changeFilter(); setCategory(item.category_code); }}
+                    className={`relative shrink-0 overflow-hidden whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-serif tracking-wide transition-colors active:scale-95 ${
                       active
-                        ? 'border-primary/45 bg-primary/15 font-bold text-primary shadow-glow-cyan'
+                        ? 'border-transparent font-bold text-primary'
                         : 'border-white/[0.08] bg-white/[0.03] text-white/60 hover:border-white/20 hover:text-white'
                     }`}
                   >
-                    {item.name_zh}
+                    {active && (
+                      <span
+                        data-flip-id="catalog-cat-pill"
+                        className="pointer-events-none absolute inset-0 rounded-full border border-primary/45 bg-primary/15 shadow-glow-cyan"
+                      />
+                    )}
+                    <span className="relative z-10">{item.name_zh}</span>
                   </button>
                 );
               })}
@@ -339,7 +505,7 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
 
           {/* Admin Management Panel */}
           {managing && admin && (
-            <div className="space-y-3 rounded-2xl border border-primary/20 bg-background-dark/65 p-3.5">
+            <div className="catalog-admin-panel space-y-3 rounded-2xl border border-primary/20 bg-background-dark/65 p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-serif font-bold tracking-wider text-primary">目录维护工作台</span>
                 <div className="flex flex-wrap gap-2">
@@ -391,7 +557,7 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
                 <form
                   key={`${editor.type}:${editor.type === 'food' ? editor.item?.food_code ?? 'new' : editor.item?.category_code ?? 'new'}`}
                   onSubmit={save}
-                  className="space-y-3 rounded-2xl border border-white/15 bg-surface-dark/90 p-3.5"
+                  className="catalog-editor-form space-y-3 rounded-2xl border border-white/15 bg-surface-dark/90 p-3.5"
                 >
                   <div className="flex items-center justify-between">
                     <div className="font-serif text-sm font-bold text-white">
@@ -499,7 +665,7 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
               <span className="text-sm font-serif text-slate-300">{error ? '食物未能加载' : '没有匹配的食物'}</span>
             </div>
           ) : (
-            <ul className="max-h-72 space-y-2 overflow-y-auto pr-0.5">
+            <ul className="max-h-80 space-y-2 overflow-y-auto pr-0.5">
               {foods.map(item => {
                 const label = categoryName(item.category);
                 const visual = getCategoryVisual(item.category, label);
@@ -507,7 +673,7 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
                 return (
                   <li
                     key={item.food_code}
-                    className={`group flex items-center gap-2.5 rounded-[14px] border px-3 py-2.5 transition-all ${
+                    className={`catalog-food-row group flex items-center gap-2.5 rounded-[14px] border px-3 py-2.5 transition-colors ${
                       isSelected
                         ? 'border-primary/45 bg-primary/[0.09] shadow-glow-cyan'
                         : 'border-white/[0.06] bg-background-dark/55 hover:border-white/15 hover:bg-white/[0.04]'
@@ -537,7 +703,7 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
                           </span>
                         </div>
                         {item.aliases.length > 0 && (
-                          <div className="mt-0.5 truncate text-[11px] text-white/40">
+                          <div className="mt-0.5 truncate text-[11px] font-serif text-white/40">
                             别名：{item.aliases.slice(0, 3).join(' · ')}
                           </div>
                         )}
@@ -548,7 +714,7 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
                           <div className={`font-serif text-sm font-bold tabular-nums ${item.calories_per_100g == null ? 'text-white/35' : 'text-ochre'}`}>
                             {item.calories_per_100g == null ? '未知' : `${Math.round(item.calories_per_100g)} 千卡`}
                           </div>
-                          <div className="text-[10px] text-white/35">每 100 克</div>
+                          <div className="text-[10px] font-serif text-white/35">每 100 克</div>
                         </div>
                         <span
                           className={`material-symbols-outlined text-[18px] transition-transform duration-200 ${
@@ -589,7 +755,7 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
 
           {/* Food Detail Card */}
           {selected && (
-            <article aria-label="食物详情" className="space-y-3.5 rounded-2xl border border-primary/30 bg-background-dark/90 p-4 text-sm text-slate-200 shadow-lg">
+            <article aria-label="食物详情" className="catalog-detail-card space-y-3.5 rounded-2xl border border-primary/30 bg-background-dark/90 p-4 text-sm text-slate-200 shadow-lg">
               {detailError ? (
                 <div role="alert" className="flex items-center gap-2 text-xs text-red-300">
                   <span className="material-symbols-outlined text-[16px]">error</span>
@@ -613,7 +779,7 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
                                 {label}
                               </span>
                             </div>
-                            <div className="mt-0.5 text-xs text-white/45">
+                            <div className="mt-0.5 text-xs font-serif text-white/45">
                               每 100 克营养成分
                               {detail.aliases.length > 0 && ` · 别名：${detail.aliases.join('、')}`}
                             </div>
@@ -633,8 +799,8 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
 
                   {/* Primary 3 Metabolic Metrics matching Home Rings */}
                   <div className="grid grid-cols-3 gap-2">
-                    <div className="rounded-[12px] border border-ochre/20 bg-ochre/[0.07] px-2.5 py-2 text-center">
-                      <div className="flex items-center justify-center gap-1 text-[11px] text-ochre/90">
+                    <div className="catalog-metric-tile rounded-[12px] border border-ochre/20 bg-ochre/[0.07] px-2.5 py-2 text-center">
+                      <div className="flex items-center justify-center gap-1 text-[11px] font-serif text-ochre/90">
                         <span className="material-symbols-outlined text-[14px]">local_fire_department</span>
                         <span>能量</span>
                       </div>
@@ -643,8 +809,8 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
                       </div>
                     </div>
 
-                    <div className="rounded-[12px] border border-primary/20 bg-primary/[0.07] px-2.5 py-2 text-center">
-                      <div className="flex items-center justify-center gap-1 text-[11px] text-primary/90">
+                    <div className="catalog-metric-tile rounded-[12px] border border-primary/20 bg-primary/[0.07] px-2.5 py-2 text-center">
+                      <div className="flex items-center justify-center gap-1 text-[11px] font-serif text-primary/90">
                         <span className="material-symbols-outlined text-[14px]">science</span>
                         <span>钠</span>
                       </div>
@@ -653,8 +819,8 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
                       </div>
                     </div>
 
-                    <div className="rounded-[12px] border border-purple/20 bg-purple/[0.07] px-2.5 py-2 text-center">
-                      <div className="flex items-center justify-center gap-1 text-[11px] text-purple/90">
+                    <div className="catalog-metric-tile rounded-[12px] border border-purple/20 bg-purple/[0.07] px-2.5 py-2 text-center">
+                      <div className="flex items-center justify-center gap-1 text-[11px] font-serif text-purple/90">
                         <span className="material-symbols-outlined text-[14px]">water_drop</span>
                         <span>嘌呤</span>
                       </div>
@@ -669,9 +835,9 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
                     {secondaryNutrients.map(([key, label, unit]) => (
                       <div
                         key={key}
-                        className="flex items-center justify-between gap-2 rounded-[10px] border border-white/[0.06] bg-white/[0.03] px-3 py-2"
+                        className="catalog-macro-chip flex items-center justify-between gap-2 rounded-[10px] border border-white/[0.06] bg-white/[0.03] px-3 py-2"
                       >
-                        <dt className="text-xs text-white/55">{label}</dt>
+                        <dt className="text-xs font-serif text-white/55">{label}</dt>
                         <dd className={`font-serif text-xs font-bold tabular-nums ${detail[key] == null ? 'text-white/35' : 'text-slate-100'}`}>
                           {detail[key] == null ? '未知' : `${detail[key]} ${unit}`}
                         </dd>
@@ -679,11 +845,11 @@ export default function FoodCatalog({ admin }: { admin: boolean }) {
                     ))}
                   </dl>
 
-                  <div className="flex items-center gap-1.5 border-t border-white/[0.08] pt-2.5 text-xs text-white/50">
-                    <span className="material-symbols-outlined text-[15px] text-mineral">
+                  <div className="flex items-start gap-1.5 border-t border-white/[0.08] pt-2.5 text-xs font-serif text-white/60">
+                    <span className="material-symbols-outlined mt-0.5 shrink-0 text-[15px] text-mineral">
                       {detail.nutrition_source ? 'verified' : 'info'}
                     </span>
-                    <span>数据来源：{detail.nutrition_source || '未记录'}</span>
+                    <span className="leading-relaxed">数据来源：{detail.nutrition_source || '未记录'}</span>
                   </div>
                 </>
               ) : (
