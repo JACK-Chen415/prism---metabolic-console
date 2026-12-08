@@ -604,7 +604,7 @@ class AgentToolRegistry:
                 candidates=candidates,
             )
             intake_svc = intake_service or self._intake_service
-            res = await intake_svc.confirm_candidates(
+            res = await intake_svc.confirm(
                 db, user=user, conditions=conditions, data=confirm_req
             )
             result = {"meal_ids": res.meal_ids, "message": f"已确认写入 {len(res.meal_ids)} 笔饮食记录。"}

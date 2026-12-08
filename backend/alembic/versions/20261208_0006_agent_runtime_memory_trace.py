@@ -46,6 +46,7 @@ def upgrade():
     )
     op.create_index("ix_agent_pending_actions_user_id", "agent_pending_actions", ["user_id"])
     op.create_index("ix_agent_pending_actions_session_id", "agent_pending_actions", ["session_id"])
+    op.create_index("ix_agent_pending_actions_status", "agent_pending_actions", ["status"])
 
     op.create_table(
         "agent_traces",
@@ -67,6 +68,7 @@ def upgrade():
     )
     op.create_index("ix_agent_traces_request_id", "agent_traces", ["request_id"])
     op.create_index("ix_agent_traces_user_id", "agent_traces", ["user_id"])
+    op.create_index("ix_agent_traces_session_id", "agent_traces", ["session_id"])
 
 
 def downgrade():

@@ -59,6 +59,7 @@ class AgentRunResult(BaseModel):
     intake_draft: Optional[Dict[str, Any]] = None
     usage: AgentUsage = Field(default_factory=AgentUsage)
     model_name: Optional[str] = None
+    trace_id: Optional[int] = None
     guardrail_triggered: bool = False
     called_cloud: bool = False
     cloud_call_reason: Optional[str] = None

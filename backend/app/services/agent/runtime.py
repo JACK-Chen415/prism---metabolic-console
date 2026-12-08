@@ -9,6 +9,7 @@ import time
 from typing import Any, Awaitable, Callable, Dict, List, Optional, Sequence, TypedDict
 
 from langgraph.graph import END, START, StateGraph
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -207,6 +208,9 @@ class DietAgentRuntime:
                 "fallback_status": summary.fallback_status.value,
             }
 
+        def _is_real_session() -> bool:
+            return isinstance(db, AsyncSession)
+
         async def prepare_context(state: AgentGraphState) -> AgentGraphState:
             if state.get("skip_cloud_synthesis"):
                 return {}
@@ -214,19 +218,42 @@ class DietAgentRuntime:
             try:
                 memories = await list_active_memories(db, user.id, limit=12)
                 memories_text = format_memories_for_prompt(memories)
+            except SQLAlchemyError:
+                logger.error("Failed to load active user memories for user_id=%s", user.id, exc_info=True)
+                raise
             except Exception:
+                if _is_real_session():
+                    raise
+                logger.debug("Skipping active memories on mock/lightweight db", exc_info=True)
                 memories_text = ""
 
             try:
-                rolling = await compact_session_if_needed(db, session, history, ai_service=ai_service)
+                if _is_real_session():
+                    async with db.begin_nested():
+                        rolling = await compact_session_if_needed(db, session, history, ai_service=ai_service)
+                else:
+                    rolling = await compact_session_if_needed(db, session, history, ai_service=ai_service)
                 rolling, recent_msgs = select_context_window(session, history)
+            except SQLAlchemyError:
+                logger.warning("Session rolling compaction failed; savepoint rolled back", exc_info=True)
+                rolling = getattr(session, "rolling_summary", None) if session is not None else None
+                recent_msgs = list(history[-6:])
             except Exception:
+                if _is_real_session():
+                    raise
+                logger.debug("Skipping rolling compaction on mock/lightweight db", exc_info=True)
                 rolling = getattr(session, "rolling_summary", None) if session is not None else None
                 recent_msgs = list(history[-6:])
 
             try:
                 today_ctx = await build_today_intake_context(db, user, conditions)
+            except SQLAlchemyError:
+                logger.error("Failed to build today intake context for user_id=%s", user.id, exc_info=True)
+                raise
             except Exception:
+                if _is_real_session():
+                    raise
+                logger.debug("Skipping today intake context on mock/lightweight db", exc_info=True)
                 today_ctx = None
 
             if hasattr(ai_service, "_build_user_context"):
@@ -556,17 +583,31 @@ class DietAgentRuntime:
                     break
 
                 try:
-                    res = await asyncio.wait_for(
-                        agent_tool_registry.execute_read_tool(
-                            db,
-                            user=user,
-                            conditions=conditions,
-                            tool_name=name,
-                            arguments=args,
-                        ),
-                        timeout=TOOL_TIMEOUT_SECONDS,
-                    )
+                    if _is_real_session():
+                        async with db.begin_nested():
+                            res = await asyncio.wait_for(
+                                agent_tool_registry.execute_read_tool(
+                                    db,
+                                    user=user,
+                                    conditions=conditions,
+                                    tool_name=name,
+                                    arguments=args,
+                                ),
+                                timeout=TOOL_TIMEOUT_SECONDS,
+                            )
+                    else:
+                        res = await asyncio.wait_for(
+                            agent_tool_registry.execute_read_tool(
+                                db,
+                                user=user,
+                                conditions=conditions,
+                                tool_name=name,
+                                arguments=args,
+                            ),
+                            timeout=TOOL_TIMEOUT_SECONDS,
+                        )
                 except Exception as exc:
+                    logger.warning("Agent read tool '%s' failed", name, exc_info=True)
                     res = {
                         "markdown": f"工具 {label} 执行异常：{exc.__class__.__name__}",
                         "agent_steps": [{"tool": name, "label": label, "status": "failed"}],
@@ -772,7 +813,7 @@ class DietAgentRuntime:
         )
         await _emit("usage", usage.model_dump())
 
-        await self._save_trace_safe(
+        trace_id = await self._save_trace_safe(
             db,
             request_id=request_id,
             user_id=user.id,
@@ -794,6 +835,7 @@ class DietAgentRuntime:
             intake_draft=final_state.get("intake_draft"),
             usage=usage,
             model_name=final_state.get("model_name"),
+            trace_id=trace_id,
             guardrail_triggered=bool(final_state.get("guardrail_locked")),
             called_cloud=bool(final_state.get("called_cloud")),
             cloud_call_reason=final_state.get("cloud_call_reason"),
@@ -815,25 +857,41 @@ class DietAgentRuntime:
         total_ms: float,
         guardrail_triggered: bool,
         status: str,
-    ) -> None:
+    ) -> Optional[int]:
+        trace = AgentTrace(
+            request_id=request_id,
+            user_id=user_id,
+            session_id=session_id,
+            model_name=model_name,
+            steps_json=steps,
+            prompt_tokens=usage.prompt_tokens,
+            completion_tokens=usage.completion_tokens,
+            total_tokens=usage.total_tokens,
+            total_ms=total_ms,
+            guardrail_triggered=guardrail_triggered,
+            status=status,
+        )
+        if isinstance(db, AsyncSession):
+            try:
+                async with db.begin_nested():
+                    db.add(trace)
+                    await db.flush()
+                return trace.id
+            except SQLAlchemyError:
+                logger.warning(
+                    "Failed to persist AgentTrace (request_id=%s); savepoint rolled back",
+                    request_id,
+                    exc_info=True,
+                )
+                return None
+
         try:
-            trace = AgentTrace(
-                request_id=request_id,
-                user_id=user_id,
-                session_id=session_id,
-                model_name=model_name,
-                steps_json=steps,
-                prompt_tokens=usage.prompt_tokens,
-                completion_tokens=usage.completion_tokens,
-                total_tokens=usage.total_tokens,
-                total_ms=total_ms,
-                guardrail_triggered=guardrail_triggered,
-                status=status,
-            )
             db.add(trace)
             await db.flush()
+            return getattr(trace, "id", None)
         except Exception:
             logger.debug("Skipping agent_traces persistence on mock/lightweight db", exc_info=True)
+            return None
 
 
 diet_agent_runtime = DietAgentRuntime()

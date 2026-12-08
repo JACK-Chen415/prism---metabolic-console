@@ -8,6 +8,8 @@ import asyncio
 from fastapi import APIRouter, HTTPException, Request, Response, status, UploadFile, File, Form
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
 import base64
 import json
 import logging
@@ -15,7 +17,7 @@ import time
 
 from app.api.deps import DbSession, CurrentUser
 from app.core.config import settings
-from app.models.agent import AgentPendingAction
+from app.models.agent import AgentPendingAction, AgentTrace
 from app.models.chat import ChatSession, ChatMessage, MessageRole
 from app.services.agent.runtime import diet_agent_runtime
 from app.models.health_condition import HealthCondition
@@ -392,6 +394,20 @@ def _build_message_attachments(
 async def _link_pending_action_message(db, pending_action: Optional[dict[str, Any]], message_id: int) -> None:
     if not pending_action or not pending_action.get("action_id"):
         return
+    if isinstance(db, AsyncSession):
+        try:
+            async with db.begin_nested():
+                row = (
+                    await db.execute(
+                        select(AgentPendingAction).where(AgentPendingAction.id == str(pending_action["action_id"]))
+                    )
+                ).scalar_one_or_none()
+                if row is not None:
+                    row.message_id = message_id
+                    await db.flush()
+        except SQLAlchemyError:
+            logger.warning("Failed to link pending action %s to message %s", pending_action.get("action_id"), message_id, exc_info=True)
+        return
     try:
         row = (
             await db.execute(
@@ -402,7 +418,31 @@ async def _link_pending_action_message(db, pending_action: Optional[dict[str, An
             row.message_id = message_id
             await db.flush()
     except Exception:
-        pass
+        logger.debug("Skipping pending action message link on mock/lightweight db", exc_info=True)
+
+
+async def _link_trace_message(db, trace_id: Optional[int], message_id: int) -> None:
+    if not trace_id:
+        return
+    if isinstance(db, AsyncSession):
+        try:
+            async with db.begin_nested():
+                row = (
+                    await db.execute(select(AgentTrace).where(AgentTrace.id == trace_id))
+                ).scalar_one_or_none()
+                if row is not None:
+                    row.message_id = message_id
+                    await db.flush()
+        except SQLAlchemyError:
+            logger.warning("Failed to link agent trace %s to message %s", trace_id, message_id, exc_info=True)
+        return
+    try:
+        row = (await db.execute(select(AgentTrace).where(AgentTrace.id == trace_id))).scalar_one_or_none()
+        if row is not None:
+            row.message_id = message_id
+            await db.flush()
+    except Exception:
+        logger.debug("Skipping trace message link on mock/lightweight db", exc_info=True)
 
 
 @router.post("/sessions/{session_id}/messages", response_model=ChatMessageResponse)
@@ -481,6 +521,7 @@ async def send_message(
     await db.flush()
     await db.refresh(assistant_message)
     await _link_pending_action_message(db, run_res.pending_action, assistant_message.id)
+    await _link_trace_message(db, run_res.trace_id, assistant_message.id)
 
     response_origin = KnowledgeOrigin(run_res.origin)
     await write_knowledge_audit_log(
@@ -634,6 +675,7 @@ async def send_message_stream(
             await db.flush()
             await db.refresh(assistant_message)
             await _link_pending_action_message(db, run_res.pending_action, assistant_message.id)
+            await _link_trace_message(db, run_res.trace_id, assistant_message.id)
             await _commit_if_supported(db)
 
             yield _sse_event(

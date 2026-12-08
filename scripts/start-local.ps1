@@ -231,13 +231,16 @@ if ($UseDockerDb) {
     }
 }
 
-Write-Step "Running Alembic migrations"
+$effectiveDbUrl = if ($databaseUrl) { $databaseUrl } else { Read-DotEnvValue -Path (Join-Path $backendDir ".env") -Key "DATABASE_URL" -DefaultValue "" }
+$alembicConfig = if ($effectiveDbUrl -like "mysql+*") { "alembic.mysql.ini" } else { "alembic.ini" }
+
+Write-Step "Running Alembic migrations ($alembicConfig)"
 Push-Location $backendDir
 try {
     $env:DATABASE_URL = $databaseUrl
-    & $backendPython -m alembic upgrade head
+    & $backendPython -m alembic -c $alembicConfig upgrade head
     if ($LASTEXITCODE -ne 0) {
-        throw "Alembic migration failed with exit code $LASTEXITCODE. Verify DATABASE_URL and PostgreSQL connectivity."
+        throw "Alembic migration failed with exit code $LASTEXITCODE. Verify DATABASE_URL and database connectivity."
     }
     if (-not $SkipSeed) {
         Write-Step "Seeding knowledge dataset '$Dataset'"

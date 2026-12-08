@@ -364,11 +364,17 @@ fi
 # Migrations + seed
 # ---------------------------------------------------------------------------
 
-write_step "Running Alembic migrations"
+EFFECTIVE_DB_URL="${DATABASE_URL:-$(read_dotenv_value "$BACKEND_DIR/.env" "DATABASE_URL" "")}"
+ALEMBIC_CONFIG="alembic.ini"
+case "$EFFECTIVE_DB_URL" in
+  mysql+*) ALEMBIC_CONFIG="alembic.mysql.ini" ;;
+esac
+
+write_step "Running Alembic migrations ($ALEMBIC_CONFIG)"
 (
   cd "$BACKEND_DIR"
-  DATABASE_URL="$DATABASE_URL" "$VENV_PYTHON" -m alembic upgrade head
-) || die "Alembic migration failed. Verify DATABASE_URL and PostgreSQL connectivity."
+  DATABASE_URL="$DATABASE_URL" "$VENV_PYTHON" -m alembic -c "$ALEMBIC_CONFIG" upgrade head
+) || die "Alembic migration failed. Verify DATABASE_URL and database connectivity."
 
 if [ "$SKIP_SEED" -eq 0 ]; then
   write_step "Seeding knowledge dataset '$DATASET'"

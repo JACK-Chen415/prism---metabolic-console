@@ -6,7 +6,7 @@ from datetime import datetime
 import enum
 from typing import Any, Optional
 
-from sqlalchemy import Boolean, Enum as SQLEnum, Float, ForeignKey, Integer, JSON, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, Enum as SQLEnum, Float, ForeignKey, Integer, JSON, String, Text, UniqueConstraint, false, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base, UTCDateTime, database_timestamp
@@ -48,16 +48,17 @@ class UserMemory(Base):
             values_callable=lambda cls: [item.value for item in cls],
         ),
         default=MemoryCategory.PREFERENCE,
+        server_default=MemoryCategory.PREFERENCE.value,
         nullable=False,
     )
     memory_key: Mapped[str] = mapped_column(String(120), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    confidence: Mapped[float] = mapped_column(Float, default=0.9, nullable=False)
+    confidence: Mapped[float] = mapped_column(Float, default=0.9, server_default="0.9", nullable=False)
     source_session_id: Mapped[Optional[int]] = mapped_column(
         ForeignKey("chat_sessions.id", ondelete="SET NULL"),
         nullable=True,
     )
-    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true(), nullable=False)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), server_default=database_timestamp)
     updated_at: Mapped[datetime] = mapped_column(
         UTCDateTime(), server_default=database_timestamp, onupdate=database_timestamp
@@ -95,6 +96,7 @@ class AgentPendingAction(Base):
             values_callable=lambda cls: [item.value for item in cls],
         ),
         default=PendingActionStatus.PENDING,
+        server_default=PendingActionStatus.PENDING.value,
         index=True,
         nullable=False,
     )
@@ -126,11 +128,11 @@ class AgentTrace(Base):
     )
     model_name: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
     steps_json: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False, default=list)
-    prompt_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    completion_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    total_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    total_ms: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
-    guardrail_triggered: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    status: Mapped[str] = mapped_column(String(40), default="completed", nullable=False)
+    prompt_tokens: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    completion_tokens: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    total_tokens: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    total_ms: Mapped[float] = mapped_column(Float, default=0.0, server_default="0", nullable=False)
+    guardrail_triggered: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false(), nullable=False)
+    status: Mapped[str] = mapped_column(String(40), default="completed", server_default="completed", nullable=False)
     error_message: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), server_default=database_timestamp)
