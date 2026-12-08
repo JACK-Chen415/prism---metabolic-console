@@ -6,7 +6,7 @@ from datetime import date, datetime, timezone
 from typing import Any, Callable, Coroutine, Dict, List, Optional, Sequence
 import uuid
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.agent import AgentPendingAction, MemoryCategory, PendingActionStatus
@@ -512,11 +512,26 @@ class AgentToolRegistry:
         user: User,
         action: AgentPendingAction,
         intake_service: Any = None,
+        already_claimed: bool = False,
     ) -> Dict[str, Any]:
-        if action.status == PendingActionStatus.CONFIRMED:
-            return action.result_json or {"message": "该操作已确认执行。"}
-        if action.status != PendingActionStatus.PENDING:
-            raise ValueError("该待确认操作已关闭或取消。")
+        if not already_claimed:
+            if action.status != PendingActionStatus.PENDING:
+                raise ValueError("该待确认操作已关闭或取消。")
+            now = datetime.now(timezone.utc)
+            claimed = await db.execute(
+                update(AgentPendingAction)
+                .where(
+                    AgentPendingAction.id == action.id,
+                    AgentPendingAction.user_id == user.id,
+                    AgentPendingAction.status == PendingActionStatus.PENDING,
+                )
+                .values(status=PendingActionStatus.CONFIRMED, resolved_at=now)
+                .execution_options(synchronize_session=False)
+            )
+            if claimed.rowcount != 1:
+                raise ValueError("该待确认操作已被其他请求处理。")
+            action.status = PendingActionStatus.CONFIRMED
+            action.resolved_at = now
 
         payload = action.payload_json or {}
         result: Dict[str, Any] = {}
@@ -613,7 +628,8 @@ class AgentToolRegistry:
 
         action.status = PendingActionStatus.CONFIRMED
         action.result_json = result
-        action.resolved_at = datetime.now(timezone.utc)
+        if action.resolved_at is None:
+            action.resolved_at = datetime.now(timezone.utc)
         await db.flush()
         return result
 

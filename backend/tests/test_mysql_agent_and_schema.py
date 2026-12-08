@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import datetime, timezone
 import logging
 import os
@@ -10,7 +11,7 @@ from uuid import uuid4
 
 import pytest
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import delete, select, text
+from sqlalchemy import delete, func, select, text
 from sqlalchemy.exc import IntegrityError
 
 from app.core.config import settings
@@ -306,4 +307,115 @@ async def test_mysql_agent_persistence_isolation_and_savepoints(monkeypatch, cap
     finally:
         async with async_session_maker.begin() as db:
             await db.execute(delete(User).where(User.phone.in_(created_phones)))
+        await engine.dispose()
+
+
+@pytest.mark.asyncio
+@pytest.mark.skipif(os.getenv("PRISM_TEST_MYSQL") != "1", reason="opt-in MySQL integration test")
+async def test_mysql_agent_pending_action_concurrency_and_races():
+    """Verify row-level FOR UPDATE lock + atomic CAS prevent duplicate confirm or confirm/reject races."""
+    assert settings.database_url.startswith("mysql+")
+    suffix = uuid4().hex[:8]
+    phone = "136" + str(int(suffix, 16) % 10**8).zfill(8)
+    password = f"PrismRace-{suffix}"
+
+    try:
+        await create_account(UserRegister(phone=phone, password=password, nickname="并发锁测试"), admin=False)
+        async with async_session_maker() as db:
+            user = (await db.execute(select(User).where(User.phone == phone))).scalar_one()
+
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test/api") as client:
+            login = await client.post("auth/login", json={"phone": phone, "password": password})
+            assert login.status_code == 200, login.text
+            headers = {"Authorization": "Bearer " + login.json()["tokens"]["access_token"]}
+
+            # 1) Five concurrent confirm requests on the same draft_text_intake action -> strictly 1 succeeds, 4 get 409, 1 meal row
+            async with async_session_maker.begin() as db:
+                staged_meal = await agent_tool_registry.stage_write_action(
+                    db,
+                    user=user,
+                    conditions=[],
+                    session_id=None,
+                    tool_name="draft_text_intake",
+                    arguments={"text": "晚餐吃了鸡胸肉120克"},
+                    user_query="晚餐吃了鸡胸肉120克",
+                )
+                meal_action_id = staged_meal["pending_action"]["action_id"]
+
+            confirm_responses = await asyncio.gather(
+                *[client.post(f"agent/actions/{meal_action_id}/confirm", headers=headers) for _ in range(5)]
+            )
+            assert sorted(r.status_code for r in confirm_responses) == [200, 409, 409, 409, 409]
+            assert (await client.post(f"agent/actions/{meal_action_id}/reject", headers=headers)).status_code == 409
+
+            async with async_session_maker() as db:
+                meal_cnt = await db.scalar(select(func.count()).select_from(Meal).where(Meal.user_id == user.id))
+                assert meal_cnt == 1
+
+            # 2) Concurrent confirm vs reject race across 3 rounds -> strictly [200, 409] and DB side effect matches winner status
+            for round_idx in range(3):
+                mem_key = f"race_{suffix}_{round_idx}"
+                async with async_session_maker.begin() as db:
+                    staged_mem = await agent_tool_registry.stage_write_action(
+                        db,
+                        user=user,
+                        conditions=[],
+                        session_id=None,
+                        tool_name="propose_save_memory",
+                        arguments={
+                            "category": "DISLIKE",
+                            "memory_key": mem_key,
+                            "content": f"并发竞争测试忌口{round_idx}",
+                        },
+                        user_query=f"记住并发竞争测试忌口{round_idx}",
+                    )
+                    race_action_id = staged_mem["pending_action"]["action_id"]
+
+                pair = await asyncio.gather(
+                    client.post(f"agent/actions/{race_action_id}/confirm", headers=headers),
+                    client.post(f"agent/actions/{race_action_id}/reject", headers=headers),
+                )
+                assert sorted(r.status_code for r in pair) == [200, 409]
+
+                async with async_session_maker() as db:
+                    act_row = (
+                        await db.execute(select(AgentPendingAction).where(AgentPendingAction.id == race_action_id))
+                    ).scalar_one()
+                    mem_cnt = await db.scalar(
+                        select(func.count())
+                        .select_from(UserMemory)
+                        .where(UserMemory.user_id == user.id, UserMemory.memory_key == mem_key)
+                    )
+                    if act_row.status == PendingActionStatus.CONFIRMED:
+                        assert mem_cnt == 1
+                    else:
+                        assert act_row.status == PendingActionStatus.REJECTED
+                        assert mem_cnt == 0
+
+            # 3) Explicit reject followed by reject & confirm -> both return 409 and never write
+            async with async_session_maker.begin() as db:
+                staged_rej = await agent_tool_registry.stage_write_action(
+                    db,
+                    user=user,
+                    conditions=[],
+                    session_id=None,
+                    tool_name="propose_save_memory",
+                    arguments={"category": "GOAL", "memory_key": f"rej_only_{suffix}", "content": "已取消目标"},
+                    user_query="已取消目标",
+                )
+                rej_action_id = staged_rej["pending_action"]["action_id"]
+
+            assert (await client.post(f"agent/actions/{rej_action_id}/reject", headers=headers)).status_code == 200
+            assert (await client.post(f"agent/actions/{rej_action_id}/reject", headers=headers)).status_code == 409
+            assert (await client.post(f"agent/actions/{rej_action_id}/confirm", headers=headers)).status_code == 409
+            async with async_session_maker() as db:
+                rej_mem_cnt = await db.scalar(
+                    select(func.count())
+                    .select_from(UserMemory)
+                    .where(UserMemory.user_id == user.id, UserMemory.memory_key == f"rej_only_{suffix}")
+                )
+                assert rej_mem_cnt == 0
+    finally:
+        async with async_session_maker.begin() as db:
+            await db.execute(delete(User).where(User.phone == phone))
         await engine.dispose()

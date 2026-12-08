@@ -7,7 +7,7 @@ from typing import Any, List, Optional
 
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.api.deps import CurrentUser, DbSession
 from app.models.agent import AgentPendingAction, AgentTrace, PendingActionStatus, UserMemory
@@ -23,6 +23,24 @@ class ActionResolveResponse(BaseModel):
     tool_name: str
     title: str
     result: dict[str, Any]
+
+
+async def _lock_pending_action(
+    db: DbSession,
+    *,
+    action_id: str,
+    user_id: int,
+) -> Optional[AgentPendingAction]:
+    """Fetch and acquire a row-level lock (`FOR UPDATE` on MySQL/InnoDB) for the pending action."""
+    stmt = (
+        select(AgentPendingAction)
+        .where(
+            AgentPendingAction.id == action_id,
+            AgentPendingAction.user_id == user_id,
+        )
+        .with_for_update()
+    )
+    return (await db.execute(stmt)).scalar_one_or_none()
 
 
 class UserMemoryResponse(BaseModel):
@@ -52,21 +70,38 @@ class AgentTraceResponse(BaseModel):
 
 @router.post("/actions/{action_id}/confirm", response_model=ActionResolveResponse)
 async def confirm_agent_action(action_id: str, current_user: CurrentUser, db: DbSession):
-    """Confirm and commit a staged HITL Agent write action."""
-    action = (
-        await db.execute(
-            select(AgentPendingAction).where(
-                AgentPendingAction.id == action_id,
-                AgentPendingAction.user_id == current_user.id,
-            )
-        )
-    ).scalar_one_or_none()
+    """Confirm and commit a staged HITL Agent write action with row-level lock & atomic CAS."""
+    action = await _lock_pending_action(db, action_id=action_id, user_id=current_user.id)
     if action is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="待确认操作不存在")
+    if action.status != PendingActionStatus.PENDING:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"该待确认操作当前状态为 {action.status.value}，无法重复确认。",
+        )
+
+    now = datetime.now(timezone.utc)
+    claimed = await db.execute(
+        update(AgentPendingAction)
+        .where(
+            AgentPendingAction.id == action.id,
+            AgentPendingAction.user_id == current_user.id,
+            AgentPendingAction.status == PendingActionStatus.PENDING,
+        )
+        .values(status=PendingActionStatus.CONFIRMED, resolved_at=now)
+        .execution_options(synchronize_session=False)
+    )
+    if claimed.rowcount != 1:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="该待确认操作已被其他请求处理，请刷新后重试。",
+        )
+    action.status = PendingActionStatus.CONFIRMED
+    action.resolved_at = now
 
     try:
         result = await agent_tool_registry.commit_pending_action(
-            db, user=current_user, action=action
+            db, user=current_user, action=action, already_claimed=True
         )
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
@@ -82,23 +117,41 @@ async def confirm_agent_action(action_id: str, current_user: CurrentUser, db: Db
 
 @router.post("/actions/{action_id}/reject", response_model=ActionResolveResponse)
 async def reject_agent_action(action_id: str, current_user: CurrentUser, db: DbSession):
-    """Cancel a staged HITL Agent write action."""
-    action = (
-        await db.execute(
-            select(AgentPendingAction).where(
-                AgentPendingAction.id == action_id,
-                AgentPendingAction.user_id == current_user.id,
-            )
-        )
-    ).scalar_one_or_none()
+    """Cancel a staged HITL Agent write action with row-level lock & atomic CAS."""
+    action = await _lock_pending_action(db, action_id=action_id, user_id=current_user.id)
     if action is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="待确认操作不存在")
+    if action.status != PendingActionStatus.PENDING:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"该待确认操作当前状态为 {action.status.value}，无法取消。",
+        )
 
-    if action.status == PendingActionStatus.PENDING:
-        action.status = PendingActionStatus.REJECTED
-        action.result_json = {"message": "用户已取消该操作"}
-        action.resolved_at = datetime.now(timezone.utc)
-        await db.flush()
+    now = datetime.now(timezone.utc)
+    reject_result = {"message": "用户已取消该操作"}
+    claimed = await db.execute(
+        update(AgentPendingAction)
+        .where(
+            AgentPendingAction.id == action.id,
+            AgentPendingAction.user_id == current_user.id,
+            AgentPendingAction.status == PendingActionStatus.PENDING,
+        )
+        .values(
+            status=PendingActionStatus.REJECTED,
+            result_json=reject_result,
+            resolved_at=now,
+        )
+        .execution_options(synchronize_session=False)
+    )
+    if claimed.rowcount != 1:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="该待确认操作已被其他请求处理，请刷新后重试。",
+        )
+    action.status = PendingActionStatus.REJECTED
+    action.result_json = reject_result
+    action.resolved_at = now
+    await db.flush()
 
     return ActionResolveResponse(
         action_id=action.id,
