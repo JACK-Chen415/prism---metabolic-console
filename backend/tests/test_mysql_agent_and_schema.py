@@ -12,7 +12,7 @@ from uuid import uuid4
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, func, select, text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from app.core.config import settings
 from app.core.database import async_session_maker, engine
@@ -39,7 +39,7 @@ async def test_mysql_orm_schema_consistency():
         report = await verify_schema_matches_orm(engine)
         assert report.ok, f"Schema drift detected: {report.errors}"
         assert report.dialect == "mysql"
-        assert report.alembic_version == "20261208_mysql_02"
+        assert report.alembic_version == "20261229_mysql_03"
         assert report.orm_table_count == 17
         assert report.db_business_table_count == 17
         assert report.orm_column_count == 214
@@ -418,4 +418,48 @@ async def test_mysql_agent_pending_action_concurrency_and_races():
     finally:
         async with async_session_maker.begin() as db:
             await db.execute(delete(User).where(User.phone == phone))
+        await engine.dispose()
+
+
+@pytest.mark.asyncio
+@pytest.mark.skipif(os.getenv("PRISM_TEST_MYSQL") != "1", reason="opt-in MySQL integration test")
+async def test_mysql_agent_status_trigger():
+    """Exercise all 16 UPDATE pairs without the API's lock or status predicate."""
+    assert engine.dialect.name == "mysql"
+    try:
+        async with engine.connect() as conn:
+            # All fixtures and updates are rolled back when the connection closes.
+            user = await conn.execute(text(
+                "INSERT INTO users (phone, password_hash, is_active, is_verified) "
+                "VALUES (:phone, '', 0, 0)"
+            ), {"phone": uuid4().hex[:20]})
+            states = ("PENDING", "CONFIRMED", "REJECTED", "EXPIRED")
+            change = text(
+                "UPDATE agent_pending_actions SET status=:new, result_json=JSON_OBJECT('ok', 1) "
+                "WHERE id=:id"
+            )
+            read = text(
+                "SELECT status, result_json IS NOT NULL FROM agent_pending_actions WHERE id=:id"
+            )
+            for old in states:
+                key = {"id": str(uuid4())}
+                await conn.execute(text(
+                    "INSERT INTO agent_pending_actions "
+                    "(id, user_id, tool_name, title, summary, payload_json, status) "
+                    "VALUES (:id, :uid, 'test', 'test', '', JSON_OBJECT(), :old)"
+                ), {**key, "uid": user.lastrowid, "old": old})
+                for new in states:
+                    savepoint = await conn.begin_nested()
+                    if old == "PENDING" or old == new:
+                        await conn.execute(change, {**key, "new": new})
+                        assert (await conn.execute(read, key)).one() == (new, 1)
+                    else:
+                        with pytest.raises(DBAPIError) as exc:
+                            await conn.execute(change, {**key, "new": new})
+                        assert exc.value.orig.args[0] == 1644
+                        assert "Invalid Agent action status transition" in str(exc.value.orig)
+                        assert (await conn.execute(read, key)).one() == (old, 0)
+                    await savepoint.rollback()
+                    assert (await conn.execute(read, key)).one() == (old, 0)
+    finally:
         await engine.dispose()
